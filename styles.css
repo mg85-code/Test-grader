@@ -251,3 +251,44 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
   .printsheet{border:none;padding:0}
   .card,.qblock{break-inside:avoid}
 }
+
+/* ===== PREVIEW B: "Deep band" - teal header band, calm paper, ochre accents ===== */
+:root{--paper:#fcfaf4;--teal:#1f5d59;--teal-2:#2c746f;--teal-soft:#e2eeeb;--ochre:#c28a2c;--ochre-soft:#f7edd8;--line:#e0dac9;--ink:#23201c}
+body{background:#e9e4d6}
+.shell{background:var(--paper);min-height:100vh;padding-top:0}
+.topbar{margin:0 -20px;padding:16px 20px 14px;background:var(--teal);color:#fff}
+@media (max-width:420px){.topbar{margin:0 -16px;padding:16px}}
+.brand .name,.topctl button{color:#fff}
+.brand .name::after{color:var(--ochre)}
+.rule-strong{display:none}
+.home-hero h1{font-size:40px;font-weight:800;margin-top:30px}
+.home-hero h1::after{background:var(--ochre)}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:active{background:var(--teal-2)}
+.btn-big{padding:19px 18px;font-size:20px}
+.steps{border:none;padding:0;gap:0;margin-top:30px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.step{padding:16px 12px;border-inline-start:1px solid var(--line)}
+.step:first-child{border-inline-start:none}
+.stepnum{font-size:30px;font-weight:800;color:var(--teal)}
+.step:first-child .stepnum{color:var(--teal)}
+.step:nth-child(2) .stepnum{color:var(--ochre)}
+.step:nth-child(3) .stepnum{color:var(--brick)}
+.democard{background:var(--teal-soft);border:none;border-top:none;padding:20px}
+.democard .eyebrow{color:var(--teal);font-weight:700}
+.demolink{border-bottom-color:var(--ochre)}
+.seg button.on{background:var(--teal)}
+.checkline input{accent-color:var(--teal)}
+input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+h1{font-weight:800}
+.card{background:#fff;border:none;box-shadow:0 0 0 1px var(--line);padding:16px;margin-bottom:10px}
+.q{border-top:none;background:#fff;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin-top:10px}
+.q:has(.low){background:#fbeee9;box-shadow:0 0 0 1px #e6c4ba}
+.score{border-top:none;background:var(--teal-soft);padding:16px 18px}
+.scorebar{display:none}
+.score .num{color:var(--teal)}
+.stepbar i.done{background:var(--ochre)}
+.editrow button{border-color:var(--teal);color:var(--teal)}
+.quiet,.keynote{border-top:none;background:var(--ochre-soft);padding:12px 14px;color:var(--ink)}
+.photoframe{background:#fff}
+.footer{border-top:none}
+@media (min-width:700px){body{padding:28px 0}.shell{padding:0 32px 48px;box-shadow:0 0 0 1px var(--line)}.topbar{margin:0 -32px;padding:18px 32px 16px}}
