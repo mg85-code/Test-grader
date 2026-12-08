@@ -484,12 +484,34 @@ function fbInit(){
     FB.db = fsM.getFirestore(FB.app);
     FB._m = { authM:authM, fsM:fsM };
     FB.ready = true;
+    countVisit();
     authM.onAuthStateChanged(FB.auth, function(u){
       FB.user = u || null;
       if(u){ pullCloud(); } else { render(); }
     });
     render();
   }).catch(function(){ FB._trying = false; /* offline: local mode still works */ });
+}
+
+/* ---------------- usage stats (graderStats/counts, same pattern as Kosher Audio) ----------------
+   Public counters only, no personal data. Visits +1 once per session, accounts +1 on
+   first sign-up. The doc is seeded by the service account; the rules (rules-addition.txt)
+   allow public read and +1-only updates. All writes are best-effort and silent. */
+function bumpStats(field){
+  if(!FB.ready) return;
+  try{
+    var fsM = FB._m.fsM;
+    var upd = { updated: fsM.serverTimestamp() };
+    upd[field] = fsM.increment(1);
+    fsM.setDoc(fsM.doc(FB.db, "graderStats", "counts"), upd, { merge:true }).catch(function(){});
+  }catch(e){}
+}
+function countVisit(){
+  try{
+    if(sessionStorage.getItem("tgStatsVisit")) return;
+    sessionStorage.setItem("tgStatsVisit", "1");
+  }catch(e){ return; }
+  bumpStats("visits");
 }
 function scheduleSync(){
   if(!FB.ready || !FB.user) return;
@@ -529,13 +551,16 @@ function signInEmail(email, pw, create){
   var m = FB._m.authM;
   var p = create ? m.createUserWithEmailAndPassword(FB.auth, email, pw)
                  : m.signInWithEmailAndPassword(FB.auth, email, pw);
-  return p.then(function(){ pushCloud(); });
+  return p.then(function(){ if(create) bumpStats("accounts"); pushCloud(); });
 }
 function signInGoogle(){
   if(!FB.ready) return Promise.reject(new Error("firebase not ready"));
   var m = FB._m.authM;
   var provider = new m.GoogleAuthProvider();
-  return m.signInWithPopup(FB.auth, provider).then(function(){ pushCloud(); });
+  return m.signInWithPopup(FB.auth, provider).then(function(cred){
+    try{ if(m.getAdditionalUserInfo && m.getAdditionalUserInfo(cred).isNewUser) bumpStats("accounts"); }catch(e){}
+    pushCloud();
+  });
 }
 
 
@@ -1416,6 +1441,15 @@ function runSelfTest(){
         return open && document.getElementById("fbSheet").classList.contains("hidden");
       })());
       check("demo images render", (function(){ try{ var d = demoPageImage(state.submissions[0]); return d.indexOf("data:image/jpeg")===0; }catch(e){ return false; } })());
+      check("stats visit once", (function(){
+        try{ sessionStorage.removeItem("tgStatsVisit"); }catch(e){}
+        countVisit();
+        var flagged = false;
+        try{ flagged = sessionStorage.getItem("tgStatsVisit") === "1"; }catch(e){}
+        countVisit();
+        return flagged;
+      })());
+      check("stats bump safe offline", (function(){ try{ bumpStats("visits"); bumpStats("accounts"); return true; }catch(e){ return false; } })());
       var pre = document.createElement("pre");
       pre.className = "selftest";
       pre.textContent = "SELF TEST\n" + out.join("\n") + "\n" + (out.some(function(l){ return l.indexOf("FAIL")===0; }) ? "RESULT: FAIL" : "RESULT: ALL PASS");

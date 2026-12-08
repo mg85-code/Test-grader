@@ -1,5 +1,9 @@
 /* Firestore rules addition for Test Grader.
    Merge into the existing ruleset for project learning-tracker-ca12f.
+   STATUS Dec 8, 2026: NOT YET APPLIED. Until this file is merged into the
+   live ruleset, cloud sync (graderUsers) and the counters (graderStats) do
+   not work: sign-in still works, but sync writes and stats increments fail
+   silently. The app keeps working locally.
    The app stores one document per teacher: graderUsers/{uid} with fields
    { data, updated }. The teacher's AI key is never written here.
    Admin read for Mendel's uid (r8JNkCKeq5c5bSquMuyVwbJasgI3) follows the
@@ -8,4 +12,23 @@
 match /graderUsers/{uid} {
   allow read, write: if request.auth != null && request.auth.uid == uid;
   allow read: if request.auth != null && request.auth.uid == "r8JNkCKeq5c5bSquMuyVwbJasgI3";
+}
+
+/* Test Grader public counters for the My Apps admin dashboard
+   (same pattern as kosherStats/counts): counts only, never personal data.
+   Anyone may read this one doc. Anyone may raise `visits` by exactly one
+   per write (app opens, once per session); a signed-in user may raise
+   `accounts` by exactly one per write (on first sign-up). The admin may
+   write it freely (recounts). No create or delete for anyone else: the doc
+   is seeded by the service account. */
+match /graderStats/counts {
+  allow read: if true;
+  allow write: if request.auth != null && request.auth.uid == "r8JNkCKeq5c5bSquMuyVwbJasgI3";
+  allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(["visits", "updated"])
+    && request.resource.data.visits is number
+    && request.resource.data.visits == resource.data.visits + 1;
+  allow update: if request.auth != null
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["accounts", "updated"])
+    && request.resource.data.accounts is number
+    && request.resource.data.accounts == resource.data.accounts + 1;
 }
