@@ -60,6 +60,9 @@ en:{
   avg:"Average", answered:"answered", correct:"correct",
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
   keySaved:"Key saved on this device only.",
+  photoStoreFail:"Could not save the photos on this device. Grade now and print or download the results before closing.",
+  storageFull:"This device is out of space. Free some space, then try again.",
+  needKeyHint:"To grade a real test, add your AI key in Settings first.", goSettings:"Open Settings",
   keyHelp:"Claude keys come from console.anthropic.com, OpenAI keys from platform.openai.com. Each test costs a few cents.",
   testKey:"Check that the key works", keyTesting:"Checking...", keyOk:"The key works.", keyEmpty:"Paste a key first.",
   madeWith:"Your data stays in your account.",
@@ -153,6 +156,9 @@ he:{
   avg:"ממוצע", answered:"ענו", correct:"נכון",
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
   keySaved:"המפתח נשמר רק במכשיר הזה.",
+  photoStoreFail:"לא הצלחנו לשמור את התמונות במכשיר. בדקו עכשיו, והדפיסו או הורידו את התוצאות לפני הסגירה.",
+  storageFull:"אין מקום פנוי במכשיר. פנו מקום ונסו שוב.",
+  needKeyHint:"כדי לבדוק מבחן אמיתי, הוסיפו קודם מפתח AI בהגדרות.", goSettings:"פתיחת ההגדרות",
   keyHelp:"מפתח Claude מקבלים ב-console.anthropic.com, ומפתח OpenAI ב-platform.openai.com. כל בדיקת מבחן עולה כמה סנטים.",
   testKey:"בדיקה שהמפתח עובד", keyTesting:"בודק...", keyOk:"המפתח עובד.", keyEmpty:"הדביקו קודם מפתח.",
   madeWith:"הנתונים נשארים בחשבון שלכם.",
@@ -222,6 +228,80 @@ function blankState(){
     classes:[], tests:[], submissions:[], bank:[]
   };
 }
+/* ---------------- photo store (IndexedDB) ----------------
+   Photos live in IndexedDB, not localStorage (which holds about 5 MB). localStorage keeps only the
+   page ids. A page's picture stays inside localStorage until its IndexedDB write has finished,
+   so a failed write never loses a photo. */
+var PHOTO_DB = null;
+function photoDB(){
+  if(PHOTO_DB) return PHOTO_DB;
+  PHOTO_DB = new Promise(function(resolve, reject){
+    try{
+      var rq = indexedDB.open("tg-photos", 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore("p"); };
+      rq.onsuccess = function(){ resolve(rq.result); };
+      rq.onerror = function(){ reject(rq.error); };
+    }catch(e){ reject(e); }
+  });
+  return PHOTO_DB;
+}
+function photoPut(id, dataUrl){
+  return photoDB().then(function(db){ return new Promise(function(res, rej){
+    var tx = db.transaction("p", "readwrite"); tx.objectStore("p").put(dataUrl, id);
+    tx.oncomplete = function(){ res(); }; tx.onerror = function(){ rej(tx.error); }; tx.onabort = function(){ rej(tx.error); };
+  }); });
+}
+function photoGet(id){
+  return photoDB().then(function(db){ return new Promise(function(res, rej){
+    var rq = db.transaction("p").objectStore("p").get(id);
+    rq.onsuccess = function(){ res(rq.result); }; rq.onerror = function(){ rej(rq.error); };
+  }); });
+}
+function photoKeys(){
+  return photoDB().then(function(db){ return new Promise(function(res, rej){
+    var rq = db.transaction("p").objectStore("p").getAllKeys();
+    rq.onsuccess = function(){ res(rq.result); }; rq.onerror = function(){ rej(rq.error); };
+  }); });
+}
+function photoDel(id){
+  return photoDB().then(function(db){ return new Promise(function(res){
+    var tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(id); tx.oncomplete = function(){ res(); }; tx.onerror = function(){ res(); };
+  }); });
+}
+function photoClear(){
+  return photoDB().then(function(db){ return new Promise(function(res){
+    var tx = db.transaction("p", "readwrite"); tx.objectStore("p").clear(); tx.oncomplete = function(){ res(); }; tx.onerror = function(){ res(); };
+  }); }).catch(function(){});
+}
+var photoWarned = false;
+function persistPhotos(){
+  state.submissions.forEach(function(sb){
+    if(sb.demo || !sb.pages) return;
+    sb.pages.forEach(function(p){
+      if(!p.dataUrl || p.saved || p._saving) return;
+      if(!p.pid) p.pid = uid();
+      p._saving = true;
+      photoPut(p.pid, p.dataUrl).then(function(){ p.saved = true; p._saving = false; saveLocal(); })
+        .catch(function(){ p._saving = false; if(!photoWarned){ photoWarned = true; toast(t("photoStoreFail")); } });
+    });
+  });
+}
+function hydratePhotos(){
+  var jobs = [];
+  state.submissions.forEach(function(sb){
+    if(sb.demo || !sb.pages) return;
+    sb.pages.forEach(function(p){
+      if(p.dataUrl || !p.pid) return;
+      jobs.push(photoGet(p.pid).then(function(d){ if(d) p.dataUrl = d; }).catch(function(){}));
+    });
+  });
+  return Promise.all(jobs);
+}
+function gcPhotos(){
+  var used = {};
+  state.submissions.forEach(function(sb){ (sb.pages||[]).forEach(function(p){ if(p.pid) used[p.pid] = 1; }); });
+  photoKeys().then(function(keys){ keys.forEach(function(k){ if(!used[k]) photoDel(k); }); }).catch(function(){});
+}
 function loadLocal(){
   try{ var raw = localStorage.getItem(LS_KEY); if(raw){ state = JSON.parse(raw);
     if(!Array.isArray(state.bank)) state.bank = [];
@@ -233,9 +313,16 @@ function loadLocal(){
 }
 function saveLocal(){
   state.updated = Date.now();
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){
-    toast("Storage is full. Photos are large; try fewer pages per student.");
+  var snap = JSON.stringify(state, function(k, v){
+    if(k === "dataUrl" && this && this.saved) return undefined;       /* picture is safe in IndexedDB */
+    if(k === "pages" && this && this.demo) return [];                   /* demo pictures are redrawn on load */
+    if(k === "_saving") return undefined;
+    return v;
+  });
+  try{ localStorage.setItem(LS_KEY, snap); }catch(e){
+    toast(t("storageFull"));
   }
+  persistPhotos();
   scheduleSync();
 }
 
@@ -997,6 +1084,7 @@ VIEWS.capture = function(testId){
   h += "<div style='height:14px'></div>";
   h += "<div class='dropzone' id='dropZone'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("takePhoto")) + " · " + esc(t("uploadPhotos")) + "</span></div>";
   h += "<div class='photogrid' id='capPhotos'></div>";
+  if(x && !x.demo && !state.settings.apiKey) h += "<div class='quiet'>" + esc(t("needKeyHint")) + " <a href='#/settings' style='font-weight:700'>" + esc(t("goSettings")) + "</a></div>";
   h += "<div class='row'><button class='btn btn-primary' id='gradeBtn'>" + esc(t("gradeNow")) + "</button></div>";
   h += "<div style='height:10px'></div><button class='btn btn-ghost' id='capBatchBtn'>" + esc(t("batchTitle")) + "</button>";
   h += "<div class='small' style='margin-top:10px' id='capStatus'></div>";
@@ -1016,7 +1104,11 @@ VIEWS.review = function(subId){
                : "<div class='status'>" + esc(t("allDone")) + "</div>";
   var total = testTotalPoints(x);
   h += "<div class='score'><span class='lbl'>" + esc(t("total")) + "</span><span class='num' dir=\"ltr\">" + subTotal(sub) + " / " + total + "</span></div><div class='scorebar'></div>";
-  sub.results.forEach(function(r, i){
+  var order = sub.results.map(function(r, i){ return i; }).sort(function(a, b){
+    return (sub.results[b].flagged?1:0) - (sub.results[a].flagged?1:0) || a - b;
+  });
+  order.forEach(function(i){
+    var r = sub.results[i];
     var q = x.questions.find(function(y){ return y.id===r.qId; }); if(!q) return;
     h += "<div class='q' data-review='" + i + "'>" +
       "<div class='qhead'><span class='qnum'>" + esc(t("q")) + " " + (i+1) + "</span><span class='pts'><span dir=\"ltr\">" + r.awarded + " / " + q.points + "</span> " + esc(t("pts")) + "</span></div>" +
@@ -1581,7 +1673,8 @@ AFTER.batch = function(testId){
       if(i >= pending.length){ go("test", x.id); return; }
       gradeSubmission(x, pending[i]).then(function(){ i++; nextOne(); }).catch(function(e){
         var st = $("#batchStatus"); if(st) st.textContent = e.message;
-        i++; nextOne();
+        ga.disabled = false; ga.textContent = t("batchGradeAll");
+        if(i > 0) saveLocal();
       });
     }
     nextOne();
@@ -1759,7 +1852,7 @@ AFTER.account = function(){
   var wb = $("#wipeBtn");
   if(wb) wb.addEventListener("click", function(){
     if(!confirm(t("confirmDelete"))) return;
-    localStorage.removeItem(LS_KEY);
+    localStorage.removeItem(LS_KEY); photoClear();
     state = blankState(); seedDemo(); saveLocal(); go("home");
   });
 };
@@ -1974,6 +2067,7 @@ function boot(){
   }
   fbInit();
   render();
+  hydratePhotos().then(function(){ if(route.name==="review"||route.name==="report") render(); gcPhotos(); });
 }
 document.addEventListener("DOMContentLoaded", boot);
 })();
