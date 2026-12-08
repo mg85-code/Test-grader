@@ -59,7 +59,7 @@ en:{
   noSubs:"No submissions yet for this test.",
   avg:"Average", answered:"answered", correct:"correct",
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
-  keySaved:"Key saved on this device only.",
+  keySaved:"Key saved on this device only.", resultWord:"Result",
   photoStoreFail:"Could not save the photos on this device. Grade now and print or download the results before closing.",
   storageFull:"This device is out of space. Free some space, then try again.",
   needKeyHint:"To grade a real test, add your AI key in Settings first.", goSettings:"Open Settings",
@@ -155,7 +155,7 @@ he:{
   noSubs:"אין עדיין הגשות למבחן זה.",
   avg:"ממוצע", answered:"ענו", correct:"נכון",
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
-  keySaved:"המפתח נשמר רק במכשיר הזה.",
+  keySaved:"המפתח נשמר רק במכשיר הזה.", resultWord:"תוצאה",
   photoStoreFail:"לא הצלחנו לשמור את התמונות במכשיר. בדקו עכשיו, והדפיסו או הורידו את התוצאות לפני הסגירה.",
   storageFull:"אין מקום פנוי במכשיר. פנו מקום ונסו שוב.",
   needKeyHint:"כדי לבדוק מבחן אמיתי, הוסיפו קודם מפתח AI בהגדרות.", goSettings:"פתיחת ההגדרות",
@@ -532,6 +532,7 @@ function letterFor(pct){
 function gradeHTML(result, total){
   return "<span dir=\"ltr\">" + gradeValue(result, total) + "</span>";
 }
+function nQ(n){ var he = (state.settings.uiLang||"he")==="he"; return n===1 ? (he ? "שאלה אחת" : "1 question") : n + " " + (he ? "שאלות" : "questions"); }
 function countWord(n, one, many){
   return n + " " + (n===1 ? one : many);
 }
@@ -948,7 +949,7 @@ VIEWS.home = function(){
     var dc = classById(demo.classId);
     h += "<div class='democard'><div class='eyebrow'>" + esc(t("demoTest")) + "</div>" +
       "<h2>" + esc(demo.title) + "</h2>" +
-      "<div class='meta'>" + (dc ? esc(dc.name) + " · " : "") + (dc ? dc.students.length : 0) + " " + esc(t("students")) + " · " + demo.questions.length + " " + esc(t("questions")) + "</div>" +
+      "<div class='meta'>" + (dc ? esc(dc.name) + " · " : "") + (dc ? dc.students.length : 0) + " " + esc(t("students")) + " · " + esc(nQ(demo.questions.length)) + "</div>" +
       "<button class='demolink' type='button' data-go='test' data-id='demo-test'>" + esc(t("tryDemo")) + (isRTL() ? " &larr;" : " &rarr;") + "</button></div>";
   }
   if(!state.settings.apiKey){
@@ -966,8 +967,8 @@ VIEWS.tests = function(){
     var subs = subsForTest(x.id);
     var graded = subs.filter(function(s){ return s.status==="graded" || s.status==="reviewed"; }).length;
     h += "<div class='card'><h3 style='margin-bottom:2px'>" + esc(x.title) + (x.demo ? " <span class='pill gold'>" + esc(t("demo")) + "</span>" : "") + "</h3>" +
-      "<div class='small'>" + esc(x.subject||"") + (cls ? " · " + esc(cls.name) : "") + " · " + x.questions.length + " " + esc(t("questions")) + " · " + testTotalPoints(x) + " " + esc(t("points")) + "</div>" +
-      "<div class='small' style='margin-top:4px'>" + graded + " / " + subs.length + " " + esc(t("gradedCount")) + "</div>" +
+      "<div class='small'>" + esc([x.subject||"", cls ? cls.name : "", nQ(x.questions.length), testTotalPoints(x) + " " + t("points")].filter(Boolean).join(" · ")) + "</div>" +
+      "<div class='small' style='margin-top:4px'>" + graded + " / " + Math.max(cls ? cls.students.length : 0, subs.length) + " " + esc(t("gradedCount")) + "</div>" +
       "<div class='row' style='margin-top:12px'>" +
         "<button class='btn btn-ghost btn-small' data-go='test' data-id='" + esc(x.id) + "'>" + esc(t("viewResults")) + "</button>" +
         "<button class='btn btn-ghost btn-small' data-go='testEdit' data-id='" + esc(x.id) + "'>" + esc(t("editTest")) + "</button>" +
@@ -979,7 +980,7 @@ VIEWS.tests = function(){
 VIEWS.test = function(id){
   var x = testById(id); if(!x) return backBtn("tests") + "<div class='quiet'>" + esc(t("testsEmpty")) + "</div>";
   var st = classStats(x);
-  var h = backBtn("tests") + headerHTML(x.title, (x.subject||"") + " · " + x.questions.length + " " + t("questions") + " · " + testTotalPoints(x) + " " + t("points"));
+  var h = backBtn("tests") + headerHTML(x.title, [x.subject||"", nQ(x.questions.length), testTotalPoints(x) + " " + t("points")].filter(Boolean).join(" · "));
   if(x.demo) h += "<div class='quiet'>" + esc(t("demoNote")) + "</div>";
   h += "<div class='row'><button class='btn btn-primary' data-go='capture' data-id='" + esc(x.id) + "'>" + esc(t("capture")) + "</button>" +
        "<button class='btn btn-ghost' data-go='testEdit' data-id='" + esc(x.id) + "'>" + esc(t("editTest")) + "</button></div><div style='height:14px'></div>";
@@ -1139,11 +1140,12 @@ VIEWS.report = function(subId){
   var total = testTotalPoints(x);
   var tot = subTotal(sub)||0;
   var h = backBtn("review", sub.id) + headerHTML(t("studentReport"), "");
+  if(!sub.results) return h + "<div class='quiet'>" + esc(t("ungraded")) + "</div>";
   h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("studentName")) + "</span><span class='v'>" + esc(stu?stu.name:"") + "</span></div>" +
     "<div class='kv'><span class='k'>" + esc(t("title")) + "</span><span class='v'>" + esc(x.title) + "</span></div>" +
     "<div class='kv'><span class='k'>" + esc(t("date")) + "</span><span class='v'>" + esc(sub.gradedAt||sub.created||"") + "</span></div>" +
     "<div class='kv'><span class='k'>" + esc(t("score")) + "</span><span class='v'>" + gradeHTML(tot, total) + "</span></div>" +
-    "<div class='kv'><span class='k'>" + esc(t("grade")) + "</span><span class='v'>" + esc(passed(tot,total)?t("pass"):t("fail")) + "</span></div></div>";
+    "<div class='kv'><span class='k'>" + esc(t("resultWord")) + "</span><span class='v'>" + esc(passed(tot,total)?t("pass"):t("fail")) + "</span></div></div>";
   h += "<table class='tbl'><tr><th>" + esc(t("q")) + "</th><th>" + esc(t("whatRead")) + "</th><th>" + esc(t("awarded")) + "</th></tr>";
   (sub.results||[]).forEach(function(r, i){
     var q = x.questions.find(function(y){ return y.id===r.qId; }); if(!q) return;
@@ -1524,6 +1526,7 @@ AFTER.testEdit = function(id){
     b.addEventListener("click", function(){
       var to = +b.getAttribute("data-wiznav");
       if(to===2 && !String(wiz.test.title||"").trim()){ toast(t("needTitle")); return; }
+      if(to===4 && wiz.qDraft && String(wiz.qDraft.text||"").trim()){ if(!addDraft(true)) return; } /* a typed but not yet added question is added, not lost */
       if(to===4 && !wiz.test.questions.length){ toast(t("wizNeedQ")); return; }
       wiz.step = to; render();
     });
@@ -1553,18 +1556,20 @@ AFTER.testEdit = function(id){
       else { var o = el.getAttribute("data-opt"); if(o!==null){ var p2 = o.split(":"); wiz.qDraft.options[+p2[1]] = el.value; } }
     });
   }
-  var addBtn = $("#wqAddBtn");
-  if(addBtn) addBtn.addEventListener("click", function(){
+  function addDraft(thenNext){
     var q = wiz.qDraft;
-    if(!String(q.text||"").trim()){ toast(t("qText")); return; }
-    if(q.type==="mc"){ q.options = (q.options||[]).map(function(o){ return String(o).trim(); }); if(q.options.filter(Boolean).length < 2){ toast(t("mcNeeds")); return; } }
-    if(q.type==="fill" && !String(q.expected||"").trim()){ toast(t("fillNeeds")); return; }
-    if(q.type==="long" && !String(q.rubric||"").trim()){ toast(t("longNeeds")); return; }
+    if(!String(q.text||"").trim()){ toast(t("qText")); return false; }
+    if(q.type==="mc"){ q.options = (q.options||[]).map(function(o){ return String(o).trim(); }); if(q.options.filter(Boolean).length < 2){ toast(t("mcNeeds")); return false; } }
+    if(q.type==="fill" && !String(q.expected||"").trim()){ toast(t("fillNeeds")); return false; }
+    if(q.type==="long" && !String(q.rubric||"").trim()){ toast(t("longNeeds")); return false; }
     q.points = +q.points||10;
     wiz.test.questions.push(JSON.parse(JSON.stringify(q)));
     wiz.qDraft = { id:uid(), type:"mc", text:"", points:10, options:["",""], correct:0 };
-    toast(t("wizQAdded")); render();
-  });
+    if(!thenNext){ toast(t("wizQAdded")); render(); }
+    return true;
+  }
+  var addBtn = $("#wqAddBtn");
+  if(addBtn) addBtn.addEventListener("click", function(){ addDraft(false); });
   var bankBtn = $("#wqBankBtn");
   if(bankBtn) bankBtn.addEventListener("click", function(){ wiz.bankOpen = !wiz.bankOpen; render(); });
   $$("#view [data-wizdel]").forEach(function(b){ b.addEventListener("click", function(){ wiz.test.questions.splice(+b.getAttribute("data-wizdel"),1); render(); }); });
