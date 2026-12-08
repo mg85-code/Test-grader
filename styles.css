@@ -274,3 +274,14 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
 .demoopen .arr{font-size:20px;line-height:1}
 
 table.tbl td.pts{white-space:nowrap;text-align:end}
+
+/* demo sample sheets */
+.samples{border:1px solid var(--line-strong);border-top:2px solid var(--ink);padding:14px;margin:0 0 14px}
+.samples-t{font-weight:700;font-size:17px}
+.samples-n{font-size:14px;color:var(--muted);margin:2px 0 12px}
+.samples-g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sample{background:none;border:1px solid var(--line-strong);padding:10px 6px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.sample:active{background:var(--paper-2)}
+.sample .sheet{width:44px;height:58px;background:#fbf8ee;border:1px solid var(--line-strong);display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 6px}
+.sample .sheet i{display:block;height:2px;background:#6a79b0}
+.sample .sn{font-size:14px;font-weight:600;line-height:1.25}

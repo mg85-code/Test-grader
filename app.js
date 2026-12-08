@@ -61,7 +61,7 @@ en:{
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
   keySaved:"Key saved on this device only.",
   demoModeTitle:"Demo mode", demoModeLine:"Try everything, no account and no AI key", demoModeSub:"Make a test, photograph, grade, review, print. Sample data only, kept apart from your real work.",
-  demoOpen:"Open demo mode", demoModeOn:"Demo mode", demoModeNote:"Sample data. Nothing here touches your real work.", demoReset:"Start over", demoExit:"Exit demo", demoResetAsk:"Clear everything you tried in demo mode and start with fresh sample data?",
+  demoOpen:"Open demo mode", sampleSheets:"Sample answer sheets", sampleHint:"Tap a sheet to add it, like a photo you took.", sampleSheet:"sample sheet", demoModeOn:"Demo mode", demoModeNote:"Sample data. Nothing here touches your real work.", demoReset:"Start over", demoExit:"Exit demo", demoResetAsk:"Clear everything you tried in demo mode and start with fresh sample data?",
   syncMerged:"Signed in. Your work on this device is saved to your account.",
   showPw:"Show password", hidePw:"Hide password", ok:"OK", delWord:"Delete",
   confirmDelTest:"Delete this test and all its graded papers? This cannot be undone.", confirmDelClass:"Delete this class? Tests stay, but the class list is removed.", resultWord:"Result",
@@ -162,7 +162,7 @@ he:{
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
   keySaved:"המפתח נשמר רק במכשיר הזה.",
   demoModeTitle:"מצב הדגמה", demoModeLine:"לנסות הכל, בלי חשבון ובלי מפתח AI", demoModeSub:"ליצור מבחן, לצלם, לבדוק, לעבור על התוצאות ולהדפיס. נתוני דוגמה בלבד, בנפרד מהעבודה האמיתית שלכם.",
-  demoOpen:"פתיחת מצב הדגמה", demoModeOn:"מצב הדגמה", demoModeNote:"נתוני דוגמה. שום דבר כאן לא נוגע בעבודה האמיתית שלכם.", demoReset:"להתחיל מחדש", demoExit:"יציאה מהדגמה", demoResetAsk:"למחוק את כל מה שניסיתם במצב הדגמה ולהתחיל מנתוני דוגמה חדשים?",
+  demoOpen:"פתיחת מצב הדגמה", sampleSheets:"דפי תשובות לדוגמה", sampleHint:"לחצו על דף כדי להוסיף אותו, כמו תמונה שצילמתם.", sampleSheet:"דף לדוגמה", demoModeOn:"מצב הדגמה", demoModeNote:"נתוני דוגמה. שום דבר כאן לא נוגע בעבודה האמיתית שלכם.", demoReset:"להתחיל מחדש", demoExit:"יציאה מהדגמה", demoResetAsk:"למחוק את כל מה שניסיתם במצב הדגמה ולהתחיל מנתוני דוגמה חדשים?",
   syncMerged:"התחברתם. העבודה שעשיתם במכשיר הזה נשמרה בחשבון.",
   showPw:"הצגת הסיסמה", hidePw:"הסתרת הסיסמה", ok:"אישור", delWord:"מחיקה",
   confirmDelTest:"למחוק את המבחן ואת כל הדפים שנבדקו? אי אפשר לבטל.", confirmDelClass:"למחוק את הכיתה? המבחנים יישארו, אבל רשימת הכיתה תימחק.", resultWord:"תוצאה",
@@ -371,20 +371,84 @@ function resetDemo(){
   state = freshDemoState(); state.settings.uiLang = REAL.settings.uiLang; ensureDemoImages(); saveLocal(); pregradeDemo();
 }
 /* Sample grading for any test inside demo mode: no AI, clearly labelled. */
-function simGrade(test){
-  return new Promise(function(resolve){
-    setTimeout(function(){
-      var he = (state.settings.uiLang||"he")==="he", lowAt = -1;
-      var answers = test.questions.map(function(q, i){
-        var pts = +q.points||0, read = "", awarded = pts, conf = "high", note = he ? "בדיקת הדגמה." : "Demo grading.";
-        if(q.type==="mc"){ var ci = q.correct||0, ok = (i % 3) !== 1; var idx = ok ? ci : (ci+1) % Math.max(2,(q.options||[]).length); read = (q.options||[])[idx] || ""; awarded = ok ? pts : 0; }
-        else if(q.type==="fill"){ var ok2 = (i % 3) !== 2; read = ok2 ? q.expected : (he ? "לא ברור" : "unclear"); awarded = ok2 ? pts : 0; if(!ok2){ conf = "low"; lowAt = i; } }
-        else { read = he ? "תשובה קצרה לדוגמה שנכתבה בכתב יד." : "A short sample answer written by hand."; awarded = Math.round(pts/2); conf = "medium"; }
-        return { q:i+1, read:read, awarded:awarded, confidence:conf, note: conf==="low" ? (he ? "כתב היד לא ברור." : "The writing was hard to read.") : note };
-      });
-      resolve(answers);
-    }, 700);
+function simAnswers(test){
+  var he = (state.settings.uiLang||"he")==="he";
+  return test.questions.map(function(q, i){
+    var pts = +q.points||0, read = "", awarded = pts, conf = "high", note = he ? "בדיקת הדגמה." : "Demo grading.";
+    if(q.type==="mc"){ var ci = q.correct||0, ok = (i % 3) !== 1; var idx = ok ? ci : (ci+1) % Math.max(2,(q.options||[]).length); read = (q.options||[])[idx] || ""; awarded = ok ? pts : 0; }
+    else if(q.type==="fill"){ var ok2 = (i % 3) !== 2; read = ok2 ? q.expected : (he ? "לא ברור" : "unclear"); awarded = ok2 ? pts : 0; if(!ok2){ conf = "low"; } }
+    else { read = he ? "תשובה קצרה לדוגמה שנכתבה בכתב יד." : "A short sample answer written by hand."; awarded = Math.round(pts/2); conf = "medium"; }
+    return { q:i+1, read:read, awarded:awarded, confidence:conf, note: conf==="low" ? (he ? "כתב היד לא ברור." : "The writing was hard to read.") : note };
   });
+}
+function simGrade(test){
+  return new Promise(function(resolve){ setTimeout(function(){ resolve(simAnswers(test)); }, 700); });
+}
+/* ---- sample answer sheets: handwriting-style page images for demo mode ---- */
+var HAND_FONT = "'Playpen Sans Hebrew'";
+function loadHandFont(){
+  return new Promise(function(res){
+    try{
+      if(!document.getElementById("handFontLink")){
+        var l = document.createElement("link"); l.id = "handFontLink"; l.rel = "stylesheet";
+        l.href = "https://fonts.googleapis.com/css2?family=Playpen+Sans+Hebrew:wght@400;500&display=swap";
+        document.head.appendChild(l);
+      }
+      var done = false; function fin(){ if(!done){ done = true; res(); } }
+      setTimeout(fin, 3000);
+      if(document.fonts && document.fonts.load){ Promise.all([document.fonts.load("500 30px " + HAND_FONT, "אבג"), document.fonts.load("500 30px " + HAND_FONT, "abc")]).then(fin, fin); } else fin();
+    }catch(e){ res(); }
+  });
+}
+function sampleReads(test, sub){
+  if(sub && sub.demoAnswers) return sub.demoAnswers.map(function(a){ return a.read; });
+  return simAnswers(test).map(function(a){ return a.read; });
+}
+function handSheet(titleText, nameText, reads){
+  var W = 760, H = 1040, rnd = (function(seed){ return function(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }; })(7 + (nameText||"").length*31 + reads.length);
+  var c = document.createElement("canvas"); c.width = W; c.height = H;
+  var g = c.getContext("2d");
+  g.fillStyle = "#cdbfa5"; g.fillRect(0,0,W,H);
+  g.save(); g.translate(W/2, H/2); g.rotate((rnd()-0.5)*0.035); g.translate(-W/2, -H/2);
+  g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 22; g.shadowOffsetY = 6;
+  g.fillStyle = "#fbf8ee"; g.fillRect(34,28,W-68,H-56); g.shadowColor = "transparent";
+  g.strokeStyle = "#b9c9dc"; g.lineWidth = 1.2;
+  var LH = 54, top = 150;
+  for(var y=top; y<H-60; y+=LH){ g.beginPath(); g.moveTo(34,y); g.lineTo(W-34,y); g.stroke(); }
+  g.strokeStyle = "#e3a7a0"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(W-96,28); g.lineTo(W-96,H-28); g.stroke();
+  function isHe(t){ return /[\u0590-\u05FF]/.test(t); }
+  function words(text, x0, y, maxW, rtl, size){
+    g.font = "500 " + size + "px " + HAND_FONT + ",Heebo,Arial,sans-serif";
+    g.textBaseline = "alphabetic"; g.direction = rtl ? "rtl" : "ltr";
+    var ws = String(text).split(/\s+/), lines = [[]], cur = 0, sp = g.measureText(" ").width + 4;
+    ws.forEach(function(w){ var m = g.measureText(w).width; if(cur + m > maxW && lines[lines.length-1].length){ lines.push([]); cur = 0; } lines[lines.length-1].push({w:w,m:m}); cur += m + sp; });
+    lines.forEach(function(ln, li){
+      var x = rtl ? x0 : x0;
+      ln.forEach(function(o){
+        g.save(); var yy = y + li*LH + (rnd()-0.5)*3;
+        var xx = rtl ? x - 0 : x; g.translate(xx, yy); g.rotate((rnd()-0.5)*0.05);
+        g.fillStyle = rnd()>0.5 ? "#1b2a5e" : "#223267"; g.textAlign = rtl ? "right" : "left"; g.fillText(o.w, 0, 0); g.restore();
+        x += rtl ? -(o.m + sp) : (o.m + sp);
+      });
+    });
+    return lines.length;
+  }
+  var rtl = isHe(titleText + reads.join(" "));
+  var right = W-112, left = 62, width = right-left;
+  var startX = rtl ? right : left;
+  words((rtl ? "שם: " : "Name: ") + nameText, startX, 92, width, rtl, 34);
+  words(titleText, startX, 132, width, rtl, 24);
+  var y = top + LH - 8;
+  reads.forEach(function(r, i){
+    var n = words((i+1) + ". " + r, startX, y, width, rtl, 30);
+    y += (n+1)*LH - 0;
+  });
+  g.restore();
+  return c.toDataURL("image/jpeg", 0.88);
+}
+function sampleSheetFor(test, student){
+  var sub = state.submissions.find(function(x){ return x.testId===test.id && x.studentId===student.id; });
+  return loadHandFont().then(function(){ return handSheet(test.title, student.name, sampleReads(test, sub)); });
 }
 function demoBannerHTML(){
   return "<div class='demobar'><b>" + esc(t("demoModeOn")) + "</b>" +
@@ -1222,6 +1286,10 @@ VIEWS.capture = function(testId){
   h += "<label>" + esc(t("chooseStudent")) + "</label><select id='capStudent'>" +
     (cls ? cls.students.map(function(s){ return "<option value='" + esc(s.id) + "'>" + esc(s.name) + "</option>"; }).join("") : "") + "</select>";
   h += "<div style='height:14px'></div>";
+  if(DEMO && cls && x){
+    h += "<div class='samples'><div class='samples-t'>" + esc(t("sampleSheets")) + "</div><div class='samples-n'>" + esc(t("sampleHint")) + "</div><div class='samples-g'>" +
+      cls.students.slice(0,3).map(function(st){ return "<button type='button' class='sample' data-sample='" + esc(st.id) + "'><span class='sheet'><i></i><i></i><i></i><i></i></span><span class='sn'>" + esc(st.name) + "</span></button>"; }).join("") + "</div></div>";
+  }
   h += "<div class='dropzone' id='dropZone'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("takePhoto")) + " · " + esc(t("uploadPhotos")) + "</span></div>";
   h += "<div class='photogrid' id='capPhotos'></div>";
   if(x && !x.demo && !DEMO && !state.settings.apiKey) h += "<div class='quiet'>" + esc(t("needKeyHint")) + " <a href='#/settings' style='font-weight:700'>" + esc(t("goSettings")) + "</a></div>";
@@ -1841,6 +1909,16 @@ AFTER.capture = function(testId){
   });
   var bb = $("#capBatchBtn");
   if(bb) bb.addEventListener("click", function(){ go("batch", $("#capTest").value); });
+  $$("#view [data-sample]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var test = testById($("#capTest").value), stu = studentById(b.getAttribute("data-sample"));
+      if(!test || !stu) return;
+      b.disabled = true;
+      sampleSheetFor(test, stu).then(function(u){
+        capState.photos.push({ dataUrl:u, sample:true }); stuSel.value = stu.id; b.disabled = false; renderCapPhotos();
+      });
+    });
+  });
   renderCapPhotos();
 };
 function renderCapPhotos(){
@@ -2027,6 +2105,10 @@ function ensureDemoImages(){
   state.submissions.forEach(function(s){
     if(s.demo && (!s.pages || !s.pages.length)){
       try{ s.pages = [{ dataUrl: demoPageImage(s) }]; }catch(e){}
+      var test = testById(s.testId), stu = studentById(s.studentId);
+      if(test && stu && s.demoAnswers) sampleSheetFor(test, stu).then(function(u){
+        if(DEMO && s.pages && s.pages[0]){ s.pages[0].dataUrl = u; if(route && (route.name==="review"||route.name==="test")) render(); }
+      }).catch(function(){});
     }
   });
 }
