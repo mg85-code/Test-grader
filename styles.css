@@ -272,3 +272,35 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
 .demobar-b .btn{flex:1;text-align:center}
 .demoopen{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);font-weight:700}
 .demoopen .arr{font-size:20px;line-height:1}
+
+/* ===== Direction D: Cobalt. Bold, big blue blocks, white text, clear action. ===== */
+:root{--paper:#f3f5fb;--paper-2:#e6eaf6;--ink:#10162b;--ink-2:#1b2447;--muted:#5b6382;--line:#d8def0;--line-strong:#b9c3e4;--line-soft:#e4e8f5;--brick:#d4452e;--cobalt:#1f3fd0;--cobalt-2:#1530a8;--cobalt-soft:#dfe5fb;--radius:14px}
+body{background:var(--paper)}
+.topbar{align-items:center;background:var(--cobalt);margin:0 -20px;padding:14px 20px}
+.topbar .name,.topctl button{color:#fff!important}
+.brand .name::after{color:#ffc933}
+.rule-strong{display:none}
+.home-hero{text-align:center;background:var(--cobalt);color:#fff;margin:0 -20px;padding:8px 20px 34px;border-radius:0 0 28px 28px}
+.home-hero h1{color:#fff;font-size:38px;margin:16px 0 8px}
+.home-hero h1::after{background:#ffc933;border-radius:50%}
+.home-hero .lede{color:#cdd6fb;margin-inline:auto;text-align:center}
+.home-hero .btn-primary{background:#fff;color:var(--cobalt-2)}
+.btn{border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;gap:12px}
+.btn-primary{background:var(--cobalt);color:#fff}
+.btn-big{padding:18px 24px;font-size:20px;font-weight:800}
+.btn-big::after{content:"";width:30px;height:30px;border-radius:9px;background:#ffc933 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310162b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") center/17px no-repeat;flex:none}
+html[dir=ltr] .btn-big::after{transform:scaleX(-1)}
+.btn-ghost,.btn-gold{border:2px solid var(--cobalt);color:var(--cobalt-2);background:none}
+.steps{border:none;padding:0;gap:10px;margin-top:22px}
+.step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center}
+.stepnum,.step:first-child .stepnum{color:var(--cobalt);font-size:26px;font-weight:800}
+.democard{background:#fff;border:2px solid var(--cobalt);border-radius:20px;padding:20px;text-align:center}
+.democard .eyebrow{color:var(--cobalt);font-weight:700}
+.demoopen{background:#ffc933;color:var(--ink);border:none;border-radius:14px;padding:16px 22px;font-weight:800}
+.demoopen .arr{background:var(--ink);color:#ffc933;width:28px;height:28px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+input,select,textarea{border-radius:12px}
+.home-hero{padding-bottom:6px;border-radius:0}
+.home-hero+.btn-primary,.btn-big.btn-primary{background:#ffc933;color:var(--ink)}
+.btn-big.btn-primary::after{background-color:var(--ink);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffc933' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E")}
+.demoopen{background:var(--cobalt);color:#fff}
+.demoopen .arr{background:#ffc933;color:var(--ink)}
