@@ -344,14 +344,21 @@ function freshDemoState(){
   var prev = state; state = d; seedDemo(); d = state; state = prev;
   return d;
 }
+function pregradeDemo(){
+  var sb = state.submissions.filter(function(x){ return x.id==="demo-sub-demo-s1" && x.status==="pending"; })[0];
+  if(!sb) return;
+  gradeSubmission(testById("demo-test"), sb).then(function(){ if(DEMO){ saveLocal(); render(); } });
+}
 function enterDemo(persist){
   if(DEMO) return;
   REAL = state; DEMO = true;
   var raw = null; try{ raw = localStorage.getItem(LS_DEMO); }catch(e){}
   var d = null; try{ d = raw ? JSON.parse(raw) : null; }catch(e){}
-  state = d && d.classes ? d : freshDemoState();
+  var fresh = !(d && d.classes);
+  state = fresh ? freshDemoState() : d;
   state.settings.uiLang = REAL.settings.uiLang; state.settings.apiKey = "";
   ensureDemoImages();
+  if(fresh) pregradeDemo();
   if(persist !== false){ try{ localStorage.setItem("tgDemoOn", "1"); }catch(e){} saveLocal(); }
 }
 function exitDemo(){
@@ -361,7 +368,7 @@ function exitDemo(){
   pullCloud();
 }
 function resetDemo(){
-  state = freshDemoState(); state.settings.uiLang = REAL.settings.uiLang; ensureDemoImages(); saveLocal();
+  state = freshDemoState(); state.settings.uiLang = REAL.settings.uiLang; ensureDemoImages(); saveLocal(); pregradeDemo();
 }
 /* Sample grading for any test inside demo mode: no AI, clearly labelled. */
 function simGrade(test){
@@ -380,9 +387,9 @@ function simGrade(test){
   });
 }
 function demoBannerHTML(){
-  return "<div class='demobar'><div class='demobar-t'><b>" + esc(t("demoModeOn")) + "</b><span>" + esc(t("demoModeNote")) + "</span></div>" +
-    "<div class='demobar-b'><button type='button' class='btn btn-ghost btn-small' id='demoReset'>" + esc(t("demoReset")) + "</button>" +
-    "<button type='button' class='btn btn-primary btn-small' id='demoExit'>" + esc(t("demoExit")) + "</button></div></div>";
+  return "<div class='demobar'><b>" + esc(t("demoModeOn")) + "</b>" +
+    "<span class='demobar-b'><button type='button' class='demolink' id='demoReset'>" + esc(t("demoReset")) + "</button>" +
+    "<button type='button' class='demolink demolink-x' id='demoExit'>" + esc(t("demoExit")) + "</button></span></div>";
 }
 function bindDemoBar(){
   var ex = $("#demoExit"); if(ex) ex.addEventListener("click", function(){ exitDemo(); go("home"); });
@@ -1121,9 +1128,10 @@ VIEWS.test = function(id){
   h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("classAvg")) + "</span><span class='v'>" +
        (st.avg===null ? "-" : gradeHTML(Math.round(st.avg*10)/10, st.total)) + "</span></div>" +
        "<div class='kv'><span class='k'>" + esc(t("gradedCount")) + "</span><span class='v'>" + st.count + "</span></div></div>";
-  if(st.missed.length && st.count){
+  var missedList = st.missed.filter(function(m){ return m.wrong>0; });
+  if(missedList.length && st.count){
     h += "<h3>" + esc(t("mostMissed")) + "</h3><div class='card'>";
-    st.missed.slice(0,3).forEach(function(m){
+    missedList.slice(0,3).forEach(function(m){
       h += "<div class='kv'><span class='k'>" + esc(m.q.text) + "</span><span class='v'>" + Math.round(m.rate*100) + "%</span></div>";
     });
     h += "</div>";
@@ -1280,7 +1288,7 @@ VIEWS.report = function(subId){
   h += "<table class='tbl'><tr><th>" + esc(t("q")) + "</th><th>" + esc(t("whatRead")) + "</th><th>" + esc(t("awarded")) + "</th></tr>";
   (sub.results||[]).forEach(function(r, i){
     var q = x.questions.find(function(y){ return y.id===r.qId; }); if(!q) return;
-    h += "<tr><td>" + (i+1) + ". " + esc(q.text) + "</td><td>" + esc(r.read||"-") + "</td><td>" + r.awarded + " / " + q.points + "</td></tr>";
+    h += "<tr><td>" + (i+1) + ". " + esc(q.text) + "</td><td>" + esc(r.read||"-") + "</td><td class='pts' dir='ltr'>" + r.awarded + " / " + q.points + "</td></tr>";
   });
   h += "</table>";
   h += "<div style='height:16px'></div><button class='btn btn-primary' onclick='window.print()'>" + esc(t("printReport")) + "</button>";
@@ -1475,6 +1483,7 @@ VIEWS.settings = function(){
 
 VIEWS.account = function(){
   var h = backBtn("home") + headerHTML(t("account"), "");
+  if(DEMO){ return h + "<div class='quiet'>" + esc(t("demoModeNote")) + "</div>"; }
   if(FB.user){
     h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("signedInAs")) + "</span><span class='v'>" + esc(FB.user.email) + "</span></div></div>";
     h += "<label>" + esc(t("name")) + "</label><input type='text' id='profName' value='" + esc(state.teacher.name||"") + "'>";
