@@ -312,17 +312,17 @@ function demoPageImage(sub){
   /* Renders a lined "photographed" answer page for a demo submission. */
   var c = document.createElement("canvas"); c.width = 620; c.height = 760;
   var g = c.getContext("2d");
-  g.fillStyle = "#fffdf6"; g.fillRect(0,0,620,760);
-  g.strokeStyle = "#e3dcc9"; g.lineWidth = 1;
+  g.fillStyle = "#fdfcf8"; g.fillRect(0,0,620,760);
+  g.strokeStyle = "#ddd8cc"; g.lineWidth = 1;
   for(var y=96; y<760; y+=44){ g.beginPath(); g.moveTo(48,y); g.lineTo(572,y); g.stroke(); }
-  g.fillStyle = "#1e2a33"; g.font = "700 26px 'Frank Ruhl Libre','Noto Serif Hebrew',serif";
+  g.fillStyle = "#26221e"; g.font = "700 26px Heebo,Arial,sans-serif";
   g.textAlign = "right"; g.direction = "rtl";
   var st = studentById(sub.studentId);
   g.fillText(st ? st.name : "", 572, 52);
-  g.font = "20px 'Frank Ruhl Libre','Noto Serif Hebrew',serif";
-  g.fillStyle = "#687781";
+  g.font = "20px Heebo,Arial,sans-serif";
+  g.fillStyle = "#6b6459";
   g.fillText("בוחן בחומש, פרשת בראשית", 572, 84);
-  g.fillStyle = "#22303a"; g.font = "24px 'Frank Ruhl Libre','Noto Serif Hebrew',serif";
+  g.fillStyle = "#26221e"; g.font = "24px Heebo,Arial,sans-serif";
   var yy = 132;
   sub.demoAnswers.forEach(function(a, i){
     g.fillText((i+1) + ". " + a.read, 572, yy);
@@ -776,6 +776,8 @@ function applyLang(){
   document.documentElement.dir = rtl ? "rtl" : "ltr";
   var btn = $("#langBtn");
   btn.textContent = rtl ? "English" : "עברית";
+  var bn = document.querySelector(".brand .name");
+  if(bn) bn.textContent = rtl ? "בודק מבחנים" : "Test Grader";
   $("#brandSub").textContent = rtl ? "בודק מבחנים" : "Test Grader";
   $("#footNote").textContent = t("madeWith");
 }
@@ -800,12 +802,12 @@ function menuRow(goName, id, title, desc){
 var VIEWS = {};
 VIEWS.home = function(){
   var demo = testById("demo-test");
-  var h = headerHTML("Test Grader", t("tagline"));
+  var h = "<div class='home-hero'>" + headerHTML(t("gradeTest"), t("tagline")) + "</div>";
   h += "<button class='btn btn-primary btn-big' data-go='capture'>" + esc(t("gradeTest")) + "</button>";
   h += "<div class='steps'>" +
-    "<div class='step'><div class='stepnum'>1</div><div>" + esc(t("step1")) + "</div></div>" +
-    "<div class='step'><div class='stepnum'>2</div><div>" + esc(t("step2")) + "</div></div>" +
-    "<div class='step'><div class='stepnum'>3</div><div>" + esc(t("step3")) + "</div></div></div>";
+    "<div class='step'><div class='stepnum'>01</div><div>" + esc(t("step1")) + "</div></div>" +
+    "<div class='step'><div class='stepnum'>02</div><div>" + esc(t("step2")) + "</div></div>" +
+    "<div class='step'><div class='stepnum'>03</div><div>" + esc(t("step3")) + "</div></div></div>";
   if(demo){
     h += "<div class='card democard'><div class='t'>" + esc(demo.title) + "</div>" +
       "<div class='d'>" + esc(t("demoNote")) + "</div>" +
@@ -1101,7 +1103,7 @@ VIEWS.student = function(id){
     "<div class='kv'><span class='k'>" + esc(t("progressTitle")) + "</span><span class='v'>" + p.rows.length + "</span></div></div>";
   if(!p.rows.length) h += "<div class='notice'>" + esc(t("progressEmpty")) + "</div>";
   p.rows.forEach(function(r){
-    h += "<div class='card'><div style='display:flex;justify-content:space-between;gap:10px'><b style='color:var(--navy)'>" + esc(r.test.title) + "</b><span>" + gradeHTML(r.total, r.max) + "</span></div>" +
+    h += "<div class='card'><div style='display:flex;justify-content:space-between;gap:10px'><b style='color:var(--ink)'>" + esc(r.test.title) + "</b><span>" + gradeHTML(r.total, r.max) + "</span></div>" +
       "<div class='small'>" + esc(r.sub.gradedAt||r.sub.created||"") + "</div>" +
       "<div class='row' style='margin-top:10px'><button class='btn btn-ghost btn-small' data-go='review' data-id='" + esc(r.sub.id) + "'>" + esc(t("review")) + "</button></div></div>";
   });
@@ -1164,7 +1166,7 @@ VIEWS.batch = function(testId){
     return h;
   }
   var stu = students[batchState.idx];
-  h += "<div class='card'><div style='font-size:19px;font-weight:700;color:var(--navy)'>" + esc(stu.name) + "</div>" +
+  h += "<div class='card'><div style='font-size:19px;font-weight:700;color:var(--ink)'>" + esc(stu.name) + "</div>" +
     "<div class='small'>" + (batchState.idx+1) + " " + esc(t("of")) + " " + students.length + "</div></div>";
   h += "<div class='dropzone' id='batchDrop'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("photoNote")) + "</span></div>";
   h += "<div class='photogrid' id='batchPhotos'></div>";
@@ -1868,11 +1870,11 @@ function boot(){
     if(p){ p.remove(); return; }
     p = document.createElement("div");
     p.id = "menuPanel";
-    p.style.cssText = "position:fixed;top:64px;inset-inline-end:16px;z-index:60;background:#fffdf6;border:1px solid #e2dbc7;border-radius:10px;box-shadow:0 8px 30px rgba(14,42,64,.18);padding:6px;min-width:200px";
+    p.style.cssText = "position:fixed;top:64px;inset-inline-end:16px;z-index:60;background:#fdfcf8;border:1px solid #c9c2b2;border-radius:0;padding:6px;min-width:200px";
     [["tests",t("myTests")],["classes",t("myClasses")],["bank",t("bankTitle")],["settings",t("settings")],["account",t("account")],["feedback",t("feedback")]].forEach(function(it){
       var b = document.createElement("button");
       b.textContent = it[1];
-      b.style.cssText = "display:block;width:100%;text-align:start;background:none;border:none;padding:11px 12px;font:inherit;font-size:16px;color:#0e2a40;cursor:pointer";
+      b.style.cssText = "display:block;width:100%;text-align:start;background:none;border:none;padding:11px 12px;font:inherit;font-size:16px;color:#26221e;cursor:pointer";
       b.addEventListener("click", function(){ p.remove(); if(it[0]==="feedback"){ openFeedback(); } else { go(it[0]); } });
       p.appendChild(b);
     });
