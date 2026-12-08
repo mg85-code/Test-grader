@@ -1866,17 +1866,19 @@ AFTER.account = function(){
 function exportCSV(testId){
   var x = testById(testId); if(!x) return;
   var total = testTotalPoints(x);
-  var rows = [["Student","Total","Out of","Grade","Status"]];
+  var he = (state.settings.uiLang||"he")==="he";
+  var rows = [he ? ["תלמיד","סך הכל","מתוך","ציון","סטטוס"] : ["Student","Total","Out of","Grade","Status"]];
+  var stName = { pending:(he?"עוד לא נבדק":"Not graded"), graded:(he?"נבדק":"Graded"), reviewed:(he?"נבדק וסוקר":"Reviewed") };
   subsForTest(testId).forEach(function(s){
     var stu = studentById(s.studentId);
     var tot = subTotal(s);
-    rows.push([ stu?stu.name:"", tot===null?"":tot, total, tot===null?"":gradeValue(tot,total), s.status ]);
+    rows.push([ stu?stu.name:"", tot===null?"":tot, total, tot===null?"":gradeValue(tot,total), stName[s.status]||s.status ]);
   });
-  var csv = rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(","); }).join("\n");
+  var csv = rows.map(function(r){ return r.map(function(c){ var v = String(c); if(/^[=+\-@]/.test(v) && isNaN(+v)) v = "'" + v; return '"' + v.replace(/"/g,'""') + '"'; }).join(","); }).join("\n");
   var blob = new Blob(["\ufeff" + csv], { type:"text/csv;charset=utf-8" });
   var a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = (x.title||"test").replace(/[^\w\-]+/g,"_") + "-results.csv";
+  a.download = (x.title||"test").replace(/[^\w\-\u0590-\u05FF]+/g,"_") + "-results.csv";
   document.body.appendChild(a); a.click(); a.remove();
 }
 
