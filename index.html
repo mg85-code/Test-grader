@@ -5,11 +5,33 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Test Grader | בודק מבחנים</title>
 <meta name="description" content="Test Grader grades handwritten tests with AI. For teachers, in Hebrew, English, and Yiddish.">
+<link rel="canonical" href="https://testgrader.web.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://testgrader.web.app/">
+<meta property="og:title" content="Test Grader | בודק מבחנים">
+<meta property="og:description" content="בודק מבחנים בכתב יד עם בינה מלאכותית">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="firebase-config.js"></script>
+<script>
+/* Old address notice: the data lives per address, so we link, never auto-redirect. */
+(function(){
+  if(!/\.github\.io$/.test(location.hostname)||location.search.indexOf("selftest=1")!==-1) return;
+  try{ if(sessionStorage.getItem("tgMovedHide")) return; }catch(e){}
+  var he=(document.documentElement.lang||"he")==="he";
+  var d=document.createElement("div");
+  d.style.cssText="background:#26221e;color:#fdfcf8;padding:10px 16px;text-align:center;font:500 15px Heebo,Arial,sans-serif;position:relative;z-index:50";
+  var a=document.createElement("a"); a.href="https://testgrader.web.app/"; a.textContent="testgrader.web.app";
+  a.style.cssText="color:#fff;font-weight:800;margin:0 6px";
+  d.appendChild(document.createTextNode(he?"כתובת חדשה ונוחה:":"New, shorter address:")); d.appendChild(a);
+  var x=document.createElement("button"); x.type="button"; x.textContent="\u00d7"; x.setAttribute("aria-label","close");
+  x.style.cssText="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;margin:0 8px";
+  x.onclick=function(){ try{sessionStorage.setItem("tgMovedHide","1")}catch(e){} d.remove(); };
+  d.appendChild(x); document.addEventListener("DOMContentLoaded",function(){ document.body.insertBefore(d,document.body.firstChild); });
+})();
+</script>
 </head>
 <body>
 <div class="shell">
