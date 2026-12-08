@@ -61,7 +61,8 @@ en:{
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
   keySaved:"Key saved on this device only.",
   demoModeTitle:"Demo mode", demoModeLine:"Try everything, no account and no AI key", demoModeSub:"Make a test, photograph, grade, review, print. Sample data only, kept apart from your real work.",
-  demoOpen:"Open demo mode", sampleSheets:"Sample answer sheets", sampleHint:"Tap a sheet to add it, like a photo you took.", sampleSheet:"sample sheet", demoModeOn:"Demo mode", demoModeNote:"Sample data. Nothing here touches your real work.", demoReset:"Start over", demoExit:"Exit demo", demoResetAsk:"Clear everything you tried in demo mode and start with fresh sample data?",
+  demoOpen:"Open demo mode", demoG1:"Photograph a student's test, or pick a sample sheet", demoG2:"Tap Check test", demoG3:"Look over the result and fix any points", demoG4:"Open the student report and print it", demoGTitle:"Try the whole flow in four steps", demoStart:"Start: pick a sample sheet", demoSeeDone:"See a finished result first", demoNote2:"Sample data only",
+  hintTests:"These are your tests. Open the sample test to begin.", hintTest:"From here you add student papers. Tap Capture pages.", hintCap0:"Pick a sample sheet below, as if you had just photographed it.", hintCap1:"Sheet added. Now tap Check test.", hintReview:"This is the result. Flagged answers need your eye. You can fix any score, then open the student report.", hintReport:"This is the report for one student. Print it, or go back for the next one.", sampleSheets:"Sample answer sheets", sampleHint:"Tap a sheet to add it, like a photo you took.", sampleSheet:"sample sheet", demoModeOn:"Demo mode", demoModeNote:"Sample data. Nothing here touches your real work.", demoReset:"Start over", demoExit:"Exit demo", demoResetAsk:"Clear everything you tried in demo mode and start with fresh sample data?",
   syncMerged:"Signed in. Your work on this device is saved to your account.",
   showPw:"Show password", hidePw:"Hide password", ok:"OK", delWord:"Delete",
   confirmDelTest:"Delete this test and all its graded papers? This cannot be undone.", confirmDelClass:"Delete this class? Tests stay, but the class list is removed.", resultWord:"Result",
@@ -162,7 +163,8 @@ he:{
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
   keySaved:"המפתח נשמר רק במכשיר הזה.",
   demoModeTitle:"מצב הדגמה", demoModeLine:"לנסות הכל, בלי חשבון ובלי מפתח AI", demoModeSub:"ליצור מבחן, לצלם, לבדוק, לעבור על התוצאות ולהדפיס. נתוני דוגמה בלבד, בנפרד מהעבודה האמיתית שלכם.",
-  demoOpen:"פתיחת מצב הדגמה", sampleSheets:"דפי תשובות לדוגמה", sampleHint:"לחצו על דף כדי להוסיף אותו, כמו תמונה שצילמתם.", sampleSheet:"דף לדוגמה", demoModeOn:"מצב הדגמה", demoModeNote:"נתוני דוגמה. שום דבר כאן לא נוגע בעבודה האמיתית שלכם.", demoReset:"להתחיל מחדש", demoExit:"יציאה מהדגמה", demoResetAsk:"למחוק את כל מה שניסיתם במצב הדגמה ולהתחיל מנתוני דוגמה חדשים?",
+  demoOpen:"פתיחת מצב הדגמה", demoG1:"צלמו מבחן של תלמיד, או בחרו דף לדוגמה", demoG2:"לחצו על בדיקת המבחן", demoG3:"עברו על התוצאה ותקנו ניקוד אם צריך", demoG4:"פתחו דוח לתלמיד והדפיסו אותו", demoGTitle:"נסו את כל התהליך בארבעה צעדים", demoStart:"להתחיל: בחירת דף לדוגמה", demoSeeDone:"לראות קודם תוצאה מוכנה", demoNote2:"נתוני דוגמה בלבד",
+  hintTests:"אלה המבחנים שלכם. פתחו את מבחן הדוגמה כדי להתחיל.", hintTest:"מכאן מוסיפים דפים של תלמידים. לחצו על צילום דפים.", hintCap0:"בחרו דף לדוגמה למטה, כאילו בדיוק צילמתם אותו.", hintCap1:"הדף נוסף. עכשיו לחצו על בדיקת המבחן.", hintReview:"זו התוצאה. תשובות מסומנות צריכות את העין שלכם. אפשר לתקן כל ניקוד, ואחר כך לפתוח דוח לתלמיד.", hintReport:"זה הדוח של תלמיד אחד. אפשר להדפיס אותו, או לחזור לתלמיד הבא.", sampleSheets:"דפי תשובות לדוגמה", sampleHint:"לחצו על דף כדי להוסיף אותו, כמו תמונה שצילמתם.", sampleSheet:"דף לדוגמה", demoModeOn:"מצב הדגמה", demoModeNote:"נתוני דוגמה. שום דבר כאן לא נוגע בעבודה האמיתית שלכם.", demoReset:"להתחיל מחדש", demoExit:"יציאה מהדגמה", demoResetAsk:"למחוק את כל מה שניסיתם במצב הדגמה ולהתחיל מנתוני דוגמה חדשים?",
   syncMerged:"התחברתם. העבודה שעשיתם במכשיר הזה נשמרה בחשבון.",
   showPw:"הצגת הסיסמה", hidePw:"הסתרת הסיסמה", ok:"אישור", delWord:"מחיקה",
   confirmDelTest:"למחוק את המבחן ואת כל הדפים שנבדקו? אי אפשר לבטל.", confirmDelClass:"למחוק את הכיתה? המבחנים יישארו, אבל רשימת הכיתה תימחק.", resultWord:"תוצאה",
@@ -449,6 +451,11 @@ function handSheet(titleText, nameText, reads){
 function sampleSheetFor(test, student){
   var sub = state.submissions.find(function(x){ return x.testId===test.id && x.studentId===student.id; });
   return loadHandFont().then(function(){ return handSheet(test.title, student.name, sampleReads(test, sub)); });
+}
+function demoHintHTML(){
+  var k = { tests:"hintTests", test:"hintTest", capture:"hintCap0", review:"hintReview", report:"hintReport" }[route.name];
+  if(!k) return "";
+  return "<div class='demohint' id='demoHint'>" + esc(t(k)) + "</div>";
 }
 function demoBannerHTML(){
   return "<div class='demobar'><b>" + esc(t("demoModeOn")) + "</b>" +
@@ -1102,7 +1109,7 @@ function render(){
   applyLang();
   var v = $("#view");
   var db = $("#demoBarHost"); if(db) db.remove();
-  if(DEMO){ var hd = document.createElement("div"); hd.id = "demoBarHost"; hd.innerHTML = demoBannerHTML(); v.parentNode.insertBefore(hd, v); bindDemoBar(); }
+  if(DEMO){ var hd = document.createElement("div"); hd.id = "demoBarHost"; hd.innerHTML = demoBannerHTML() + demoHintHTML(); v.parentNode.insertBefore(hd, v); bindDemoBar(); }
   var fn = VIEWS[route.name] || VIEWS.home;
   try{ v.innerHTML = fn(route.id); }catch(e){ v.innerHTML = "<div class='notice warn'>Something went wrong on this page. " + esc(e.message) + "</div>"; }
   bindCommon(); addEyes();
@@ -1142,6 +1149,14 @@ function menuRow(goName, id, title, desc){
 var VIEWS = {};
 VIEWS.home = function(){
   var demo = testById("demo-test");
+  if(DEMO){
+    var gs = state.submissions.filter(function(x){ return x.demo && x.results; })[0];
+    return "<div class='home-hero'>" + headerHTML(t("gradeTest"), t("tagline")) + "</div>" +
+      "<div class='demoguide'><div class='eyebrow'>" + esc(t("demoNote2")) + "</div><h2>" + esc(t("demoGTitle")) + "</h2><ol>" +
+      ["demoG1","demoG2","demoG3","demoG4"].map(function(k){ return "<li>" + esc(t(k)) + "</li>"; }).join("") + "</ol></div>" +
+      "<button class='btn btn-primary btn-big' data-go='capture' data-id='demo-test'>" + esc(t("demoStart")) + "</button>" +
+      (gs ? "<div style='height:10px'></div><button class='btn btn-ghost' data-go='review' data-id='" + esc(gs.id) + "'>" + esc(t("demoSeeDone")) + "</button>" : "");
+  }
   var h = "<div class='home-hero'>" + headerHTML(t("gradeTest"), t("tagline")) + "</div>";
   h += "<button class='btn btn-primary btn-big' data-go='capture'>" + esc(t("gradeTest")) + "</button>";
   h += "<div class='steps'>" +
@@ -1931,6 +1946,7 @@ function renderCapPhotos(){
   });
   var st = $("#capStatus");
   if(st) st.textContent = (capState.photos||[]).length ? (capState.photos.length + " " + t("pages")) : "";
+  var dh = $("#demoHint"); if(dh && route.name==="capture") dh.textContent = t((capState.photos||[]).length ? "hintCap1" : "hintCap0");
 }
 function handleFiles(files){
   if(!files || !files.length) return;

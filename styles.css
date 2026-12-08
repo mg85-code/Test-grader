@@ -285,3 +285,13 @@ table.tbl td.pts{white-space:nowrap;text-align:end}
 .sample .sheet{width:44px;height:58px;background:#fbf8ee;border:1px solid var(--line-strong);display:flex;flex-direction:column;justify-content:center;gap:7px;padding:0 6px}
 .sample .sheet i{display:block;height:2px;background:#6a79b0}
 .sample .sn{font-size:14px;font-weight:600;line-height:1.25}
+
+/* demo guidance */
+.demosub{font-weight:400;color:var(--muted);font-size:13.5px}
+.demohint{font-size:15px;color:var(--ink);padding:10px 0 0;line-height:1.5}
+.demoguide{margin:22px 0 18px;border-top:2px solid var(--ink);padding-top:12px}
+.demoguide h2{margin:0 0 8px;font-size:19px}
+.demoguide ol{margin:0;padding-inline-start:22px;color:var(--ink);font-size:16px;line-height:1.65}
+.demoguide li::marker{color:var(--brick);font-weight:700}
+.demolink{white-space:nowrap}
+.demoguide .eyebrow{font-size:13px;color:var(--brick);font-weight:600;letter-spacing:.02em}
