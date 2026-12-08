@@ -190,3 +190,28 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
 .fbx{background:none;border:1px solid var(--line);border-radius:50%;width:32px;height:32px;font-size:14px;color:var(--navy);cursor:pointer}
 #fbText{margin-bottom:12px}
 #fbStatus{min-height:18px}
+
+/* ---------- steps strip ---------- */
+.steps{display:flex;gap:10px;margin:18px 0}
+.step{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:12px 10px;text-align:center;font-size:14.5px;color:var(--navy);font-weight:600}
+.stepnum{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#f8f3e8;font-size:14px;font-weight:700;line-height:26px;margin:0 auto 6px}
+.btn-big{padding:20px 18px;font-size:20px}
+.democard .t{font-size:18px;font-weight:700;color:var(--navy);font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif}
+.democard .d{font-size:14px;color:var(--muted);margin:4px 0 12px}
+
+/* ---------- print ---------- */
+.printsheet{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.printsheet h1{margin-top:0}
+.printmeta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:16px;margin:10px 0 18px}
+.printq{margin:0 0 20px}
+.printqtext{font-size:17px;font-weight:700;color:var(--navy)}
+.printpts{font-weight:400;color:var(--muted);font-size:14px}
+.printopt{margin:6px 0 6px 8px;font-size:16px}
+.printline{border-bottom:1px solid #999;height:26px;margin:0 0 4px}
+@media print{
+  body{background:#fff}
+  .topbar,.footer,.noprint,#toast,#fbSheet{display:none !important}
+  .shell{max-width:100%;padding:0}
+  .printsheet{border:none;padding:0}
+  .card,.qblock{break-inside:avoid}
+}

@@ -44,6 +44,16 @@ Live site (once the repo exists): `https://mg85-code.github.io/test-grader/`
   first and can correct points with one tap.
 - Results: per-student totals and breakdowns, class average, most-missed
   questions, CSV download, printable student report.
+- Making a test is a 4-step wizard (title, class + language, questions one
+  at a time, check it); the old one-page form is still available from step 1.
+- Question bank: save questions while making a test and reuse them later.
+- Duplicate any test for another class with one tap.
+- Batch photo mode: photograph a whole pile of tests, student after student.
+- Student progress page: tap any student name to see their grades over time.
+- Print a blank test (questions only) or a student report.
+- Short answers are graded spelling-tolerantly for Hebrew/Yiddish
+  (ksiv malei/chaser, alef/ayin, final letters, niqqud), and a teacher can
+  accept a spelling with one tap during review.
 
 ## Grading settings
 

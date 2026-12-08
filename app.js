@@ -799,21 +799,23 @@ function menuRow(goName, id, title, desc){
 /* ---------------- views ---------------- */
 var VIEWS = {};
 VIEWS.home = function(){
-  var firstTest = state.tests[0];
+  var demo = testById("demo-test");
   var h = headerHTML("Test Grader", t("tagline"));
-  h += "<p class='lede'>" + esc(t("homeIntro")) + "</p>";
-  h += "<button class='btn btn-primary' data-go='capture'>" + esc(t("gradeTest")) + "</button>";
-  h += "<div style='height:14px'></div>";
+  h += "<button class='btn btn-primary btn-big' data-go='capture'>" + esc(t("gradeTest")) + "</button>";
+  h += "<div class='steps'>" +
+    "<div class='step'><div class='stepnum'>1</div><div>" + esc(t("step1")) + "</div></div>" +
+    "<div class='step'><div class='stepnum'>2</div><div>" + esc(t("step2")) + "</div></div>" +
+    "<div class='step'><div class='stepnum'>3</div><div>" + esc(t("step3")) + "</div></div></div>";
+  if(demo){
+    h += "<div class='card democard'><div class='t'>" + esc(demo.title) + "</div>" +
+      "<div class='d'>" + esc(t("demoNote")) + "</div>" +
+      "<button class='btn btn-gold' data-go='test' data-id='demo-test'>" + esc(t("tryDemo")) + "</button></div>";
+  }
   h += menuRow("tests", null, t("myTests"), countWord(state.tests.length, t("testWord"), t("testWordPlural")));
   h += menuRow("classes", null, t("myClasses"), countWord(state.classes.length, t("classWord"), t("classWordPlural")));
+  h += menuRow("bank", null, t("bankTitle"), countWord(state.bank.length, t("q"), t("questions")));
   h += menuRow("settings", null, t("settings"), "");
   h += menuRow("account", null, t("account"), FB.user ? FB.user.email : t("signedOut"));
-  h += "<hr class='rule'>";
-  h += "<h3>" + esc(t("howTitle")) + "</h3>";
-  h += "<p class='small'>" + esc(t("how1")) + "<br>" + esc(t("how2")) + "<br>" + esc(t("how3")) + "</p>";
-  if(firstTest && firstTest.demo){
-    h += "<div class='notice gold'>" + esc(t("demoNote")) + " <button class='linklike' data-go='test' data-id='demo-test'>" + esc(t("demoTest")) + "</button></div>";
-  }
   if(!state.settings.apiKey){
     h += "<div class='notice'>" + esc(t("noKey")) + "</div>";
   }
@@ -846,6 +848,9 @@ VIEWS.test = function(id){
   if(x.demo) h += "<div class='notice gold'>" + esc(t("demoNote")) + "</div>";
   h += "<div class='row'><button class='btn btn-primary' data-go='capture' data-id='" + esc(x.id) + "'>" + esc(t("capture")) + "</button>" +
        "<button class='btn btn-ghost' data-go='testEdit' data-id='" + esc(x.id) + "'>" + esc(t("editTest")) + "</button></div><div style='height:14px'></div>";
+  h += "<div class='row'><button class='btn btn-ghost' data-go='testDup' data-id='" + esc(x.id) + "'>" + esc(t("dupTest")) + "</button>" +
+       "<button class='btn btn-ghost' data-go='printTest' data-id='" + esc(x.id) + "'>" + esc(t("printBlank")) + "</button></div><div style='height:14px'></div>";
+  h += "<button class='btn btn-ghost' data-go='batch' data-id='" + esc(x.id) + "'>" + esc(t("batchTitle")) + "</button><div style='height:14px'></div>";
   h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("classAvg")) + "</span><span class='v'>" +
        (st.avg===null ? "-" : gradeHTML(Math.round(st.avg*10)/10, st.total)) + "</span></div>" +
        "<div class='kv'><span class='k'>" + esc(t("gradedCount")) + "</span><span class='v'>" + st.count + "</span></div></div>";
@@ -864,7 +869,7 @@ VIEWS.test = function(id){
     var tot = subTotal(s);
     var flagged = s.results ? s.results.filter(function(r){ return r.flagged; }).length : 0;
     h += "<div class='card'><div style='display:flex;justify-content:space-between;gap:10px;align-items:baseline'>" +
-      "<b style='font-family:Frank Ruhl Libre,Georgia,serif;color:var(--navy)'>" + esc(stu ? stu.name : "?") + "</b>" +
+      (stu ? "<button class='linklike' style='font-weight:700;font-size:17px' data-go='student' data-id='" + esc(stu.id) + "'>" + esc(stu.name) + "</button>" : "<b>?</b>") +
       "<span>" + (tot===null ? "<span class='pill'>" + esc(t("ungraded")) + "</span>" : "<b>" + gradeHTML(tot, st.total) + "</b>") + "</span></div>" +
       (flagged ? "<div class='small' style='color:var(--warn)'>" + flagged + " " + esc(t("flaggedCount")) + "</div>" : "") +
       "<div class='row' style='margin-top:10px'>";
@@ -888,7 +893,7 @@ VIEWS.classes = function(){
   state.classes.forEach(function(c){
     h += "<div class='card'><h3 style='margin-bottom:2px'>" + esc(c.name) + (c.demo ? " <span class='pill gold'>" + esc(t("demo")) + "</span>" : "") + "</h3>" +
       "<div class='small'>" + c.students.length + " " + esc(t("students")) + "</div>" +
-      "<div class='small' style='margin-top:4px'>" + esc(c.students.map(function(s){ return s.name; }).join(", ")) + "</div>" +
+      "<div class='small' style='margin-top:4px'>" + c.students.map(function(s){ return "<button class='linklike' data-go='student' data-id='" + esc(s.id) + "'>" + esc(s.name) + "</button>"; }).join(" · ") + "</div>" +
       "<div class='row' style='margin-top:12px'><button class='btn btn-ghost btn-small' data-go='classEdit' data-id='" + esc(c.id) + "'>" + esc(t("editClass")) + "</button></div></div>";
   });
   return h;
@@ -913,7 +918,7 @@ VIEWS.classEdit = function(id){
   return h;
 };
 
-VIEWS.testEdit = function(id){
+VIEWS.testEditFull = function(id){
   var x = id && id!=="new" ? testById(id) : null;
   var isNew = !x;
   if(isNew) x = { id:uid(), classId:state.classes[0]?state.classes[0].id:"", title:"", subject:"", language:"he", instructions:"", questions:[{ id:uid(), type:"mc", text:"", points:10, options:["",""], correct:0 }] };
@@ -945,6 +950,7 @@ VIEWS.capture = function(testId){
   h += "<div class='dropzone' id='dropZone'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("takePhoto")) + " · " + esc(t("uploadPhotos")) + "</span></div>";
   h += "<div class='photogrid' id='capPhotos'></div>";
   h += "<div class='row'><button class='btn btn-primary' id='gradeBtn'>" + esc(t("gradeNow")) + "</button></div>";
+  h += "<div style='height:10px'></div><button class='btn btn-ghost' id='capBatchBtn'>" + esc(t("batchTitle")) + "</button>";
   h += "<div class='small' style='margin-top:10px' id='capStatus'></div>";
   h += "<div id='capData' class='hidden'>" + esc(JSON.stringify({ testId:x?x.id:"", photos:[] })) + "</div>";
   return h;
@@ -972,9 +978,10 @@ VIEWS.review = function(subId){
       "<div class='qmeta'>" + esc(t("yourKey")) + ": <b>" + esc(keyText(q)) + "</b></div>" +
       "<div class='qmeta'>" + esc(t("confidence")) + ": <b>" + esc(t(r.confidence==="high"?"high":r.confidence==="medium"?"med":"low")) + "</b>" +
       (r.note ? " · " + esc(r.note) : "") + "</div>" +
-      (r.flagged ? "<div class='flagbox low'>" + esc(t("flagged")) + "</div>" : "") +
+      (r.flagged ? "<div class='flagbox low'>" + esc(r.confidence==="low" ? t("flagWhyLow") : t("flagged")) + "</div>" : "") +
       "<div class='row' style='margin-top:10px'><label style='margin:0;flex:1'>" + esc(t("correctPts")) +
       "<input type='number' min='0' max='" + q.points + "' step='0.5' value='" + r.awarded + "' data-pts='" + i + "'></label>" +
+      (q.type==="fill" && r.awarded < q.points && r.read ? "<button class='btn btn-gold btn-small' data-accept='" + i + "' style='align-self:flex-end'>" + esc(t("acceptSpelling")) + "</button>" : "") +
       "<button class='btn btn-ghost btn-small' data-unflag='" + i + "' style='align-self:flex-end'>" + esc(t("confirm")) + "</button></div>" +
       "</div>";
   });
@@ -1008,6 +1015,162 @@ VIEWS.report = function(subId){
   });
   h += "</table>";
   h += "<div style='height:16px'></div><button class='btn btn-primary' onclick='window.print()'>" + esc(t("printReport")) + "</button>";
+  return h;
+};
+
+/* ---------------- wizard + new views ---------------- */
+var wiz = null;   /* working wizard state while making/editing a test */
+VIEWS.testEdit = function(id){
+  var x = id && id!=="new" ? testById(id) : null;
+  if(!wiz || wiz.id !== (x ? x.id : "new")){
+    var base = x ? JSON.parse(JSON.stringify(x)) : { id:uid(), classId:state.classes[0]?state.classes[0].id:"", title:"", subject:"", language:"he", instructions:"", questions:[] };
+    wiz = { id: x ? x.id : "new", isNew: !x, test: base, step: 1,
+      qDraft: { id:uid(), type:"mc", text:"", points:10, options:["",""], correct:0 }, bankOpen:false };
+  }
+  var w = wiz.test;
+  var h = backBtn("tests") + headerHTML(wiz.isNew ? t("newTest") : t("editTest"), "");
+  h += "<div class='small' style='margin-bottom:14px'>" + esc(t("wizStep")) + " " + wiz.step + " " + esc(t("of")) + " 4</div>";
+  if(wiz.step===1){
+    h += "<label>" + esc(t("title")) + "</label><input type='text' id='wzTitle' value='" + esc(w.title) + "'>";
+    h += "<label>" + esc(t("subject")) + "</label><input type='text' id='wzSubject' value='" + esc(w.subject||"") + "'>";
+    h += "<div style='height:16px'></div><button class='btn btn-primary' data-wiznav='2'>" + esc(t("wizNext")) + "</button>";
+    h += "<div style='height:10px'></div><button class='linklike' data-go='testEditFull' data-id='" + esc(wiz.isNew ? "new" : w.id) + "'>" + esc(t("wizQuick")) + "</button>";
+  } else if(wiz.step===2){
+    h += "<label>" + esc(t("pickClass")) + "</label><select id='wzClass'>" +
+      state.classes.map(function(c){ return "<option value='" + esc(c.id) + "'" + (c.id===w.classId?" selected":"") + ">" + esc(c.name) + "</option>"; }).join("") + "</select>";
+    h += "<label>" + esc(t("language")) + "</label><div class='seg' id='wzLang'>" +
+      ["he","en","yi"].map(function(l){ return "<button type='button' data-v='" + l + "' class='" + (w.language===l?"on":"") + "'>" + esc(t(l==="he"?"hebrew":l==="en"?"english":"yiddish")) + "</button>"; }).join("") + "</div>";
+    h += "<div style='height:16px'></div><div class='row'><button class='btn btn-ghost' data-wiznav='1'>" + esc(t("wizBack")) + "</button><button class='btn btn-primary' data-wiznav='3'>" + esc(t("wizNext")) + "</button></div>";
+  } else if(wiz.step===3){
+    h += "<h3>" + esc(t("questions")) + "</h3>";
+    if(!w.questions.length) h += "<div class='notice'>" + esc(t("wizNeedQ")) + "</div>";
+    w.questions.forEach(function(q, i){
+      h += "<div class='qblock'><div class='qhead'><span class='qnum'>" + esc(t("q")) + " " + (i+1) + " · <span dir=\"ltr\">" + q.points + "</span> " + esc(t("pts")) + "</span>" +
+        "<span><button class='linklike' data-wizbank='" + i + "'>" + esc(t("wizSaveBank")) + "</button> · <button class='linklike' data-wizdel='" + i + "'>" + esc(t("deleteQ")) + "</button></span></div>" +
+        "<div class='qtext'>" + esc(q.text) + "</div></div>";
+    });
+    h += "<h3>" + esc(t("wizAddQ")) + "</h3><div id='wqForm'>" + qBlockHTML(wiz.qDraft, 0) + "</div>";
+    h += "<div class='row'><button class='btn btn-ghost' id='wqAddBtn' type='button'>" + esc(t("wizAddQ")) + "</button>" +
+         "<button class='btn btn-ghost' id='wqBankBtn' type='button'>" + esc(t("wizFromBank")) + "</button></div>";
+    if(wiz.bankOpen){
+      h += "<div id='wqBank' style='margin-top:12px'>";
+      if(!state.bank.length) h += "<div class='notice'>" + esc(t("wizNoBank")) + "</div>";
+      state.bank.forEach(function(b, i){
+        h += "<div class='qblock'><div class='qtext'>" + esc(b.text) + "</div>" +
+          "<div class='qmeta'>" + esc(t(b.type==="mc"?"mc":b.type==="fill"?"fill":"long")) + " · <span dir=\"ltr\">" + b.points + "</span> " + esc(t("pts")) + "</div>" +
+          "<button class='btn btn-ghost btn-small' data-bankuse='" + i + "' type='button'>" + esc(t("bankUse")) + "</button></div>";
+      });
+      h += "</div>";
+    }
+    h += "<div style='height:16px'></div><div class='row'><button class='btn btn-ghost' data-wiznav='2'>" + esc(t("wizBack")) + "</button><button class='btn btn-primary' data-wiznav='4'>" + esc(t("wizNext")) + "</button></div>";
+  } else {
+    h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("title")) + "</span><span class='v'>" + esc(w.title) + "</span></div>" +
+      "<div class='kv'><span class='k'>" + esc(t("pickClass")) + "</span><span class='v'>" + esc((classById(w.classId)||{}).name||"") + "</span></div>" +
+      "<div class='kv'><span class='k'>" + esc(t("language")) + "</span><span class='v'>" + esc(t(w.language==="he"?"hebrew":w.language==="en"?"english":"yiddish")) + "</span></div>" +
+      "<div class='kv'><span class='k'>" + esc(t("questions")) + "</span><span class='v'>" + w.questions.length + "</span></div>" +
+      "<div class='kv'><span class='k'>" + esc(t("totalPts")) + "</span><span class='v'>" + testTotalPoints(w) + "</span></div></div>";
+    w.questions.forEach(function(q, i){
+      h += "<div class='qblock'><div class='qhead'><span class='qnum'>" + esc(t("q")) + " " + (i+1) + "</span><span class='pts'><span dir=\"ltr\">" + q.points + "</span> " + esc(t("pts")) + "</span></div>" +
+        "<div class='qtext'>" + esc(q.text) + "</div></div>";
+    });
+    h += "<div class='row'><button class='btn btn-ghost' data-wiznav='3'>" + esc(t("wizBack")) + "</button><button class='btn btn-primary' id='wzSaveBtn'>" + esc(t("wizDone")) + "</button></div>";
+  }
+  return h;
+};
+
+VIEWS.bank = function(){
+  var h = backBtn("home") + headerHTML(t("bankTitle"), "");
+  if(!state.bank.length) h += "<div class='notice'>" + esc(t("bankEmpty")) + "</div>";
+  state.bank.forEach(function(b, i){
+    h += "<div class='qblock'><div class='qhead'><span class='qnum'>" + esc(t(b.type==="mc"?"mc":b.type==="fill"?"fill":"long")) + " · <span dir=\"ltr\">" + b.points + "</span> " + esc(t("pts")) + "</span>" +
+      "<button class='linklike' data-bankdel='" + i + "'>" + esc(t("bankRemove")) + "</button></div>" +
+      "<div class='qtext'>" + esc(b.text) + "</div>" +
+      (b.type==="fill" ? "<div class='qmeta'>" + esc(t("expected")) + ": <b>" + esc(b.expected||"") + "</b></div>" : "") +
+      (b.type==="mc" ? "<div class='qmeta'>" + esc((b.options||[]).join(" · ")) + "</div>" : "") +
+      "</div>";
+  });
+  return h;
+};
+
+VIEWS.student = function(id){
+  var stu = studentById(id); if(!stu) return backBtn("home") + "<div class='notice'>-</div>";
+  var cls = classOfStudent(id);
+  var p = studentProgress(id);
+  var h = backBtn("classes") + headerHTML(stu.name, cls ? cls.name : "");
+  h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("progressAvg")) + "</span><span class='v'>" + (p.avg===null ? "-" : Math.round(p.avg) + "%") + "</span></div>" +
+    "<div class='kv'><span class='k'>" + esc(t("progressTitle")) + "</span><span class='v'>" + p.rows.length + "</span></div></div>";
+  if(!p.rows.length) h += "<div class='notice'>" + esc(t("progressEmpty")) + "</div>";
+  p.rows.forEach(function(r){
+    h += "<div class='card'><div style='display:flex;justify-content:space-between;gap:10px'><b style='color:var(--navy)'>" + esc(r.test.title) + "</b><span>" + gradeHTML(r.total, r.max) + "</span></div>" +
+      "<div class='small'>" + esc(r.sub.gradedAt||r.sub.created||"") + "</div>" +
+      "<div class='row' style='margin-top:10px'><button class='btn btn-ghost btn-small' data-go='review' data-id='" + esc(r.sub.id) + "'>" + esc(t("review")) + "</button></div></div>";
+  });
+  return h;
+};
+
+VIEWS.testDup = function(id){
+  var x = testById(id); if(!x) return backBtn("tests") + "<div class='notice'>" + esc(t("testsEmpty")) + "</div>";
+  var h = backBtn("test", x.id) + headerHTML(t("dupTest"), x.title);
+  h += "<label>" + esc(t("dupPick")) + "</label><select id='dupClass'>" +
+    state.classes.map(function(c){ return "<option value='" + esc(c.id) + "'" + (c.id===x.classId?" selected":"") + ">" + esc(c.name) + "</option>"; }).join("") + "</select>";
+  h += "<div style='height:16px'></div><button class='btn btn-primary' id='dupBtn'>" + esc(t("dupCopy")) + "</button>";
+  return h;
+};
+
+VIEWS.printTest = function(id){
+  var x = testById(id); if(!x) return backBtn("tests") + "<div class='notice'>" + esc(t("testsEmpty")) + "</div>";
+  var h = "<div class='noprint'>" + backBtn("test", x.id) + "</div>";
+  h += "<div class='printsheet'><h1>" + esc(x.title) + "</h1>" +
+    "<div class='printmeta'><span>" + esc(t("nameLine")) + ": ______________________</span><span>" + esc(t("dateLine")) + ": ______________</span></div>";
+  if(x.instructions) h += "<p>" + esc(x.instructions) + "</p>";
+  x.questions.forEach(function(q, i){
+    h += "<div class='printq'><div class='printqtext'>" + (i+1) + ". " + esc(q.text) + " <span class='printpts'>(" + q.points + " " + esc(t("pts")) + ")</span></div>";
+    if(q.type==="mc"){
+      (q.options||[]).forEach(function(o){ h += "<div class='printopt'>&#9744; " + esc(o) + "</div>"; });
+    } else if(q.type==="fill"){
+      h += "<div class='printline'></div>";
+    } else {
+      h += "<div class='printline'></div><div class='printline'></div><div class='printline'></div>";
+    }
+    h += "</div>";
+  });
+  h += "</div><div class='noprint' style='height:16px'></div><button class='btn btn-primary noprint' onclick='window.print()'>" + esc(t("printBlank")) + "</button>";
+  return h;
+};
+
+var batchState = null;
+function saveBatchSubmission(test, studentId, photos){
+  var sub = state.submissions.find(function(s){ return s.testId===test.id && s.studentId===studentId && s.status==="pending"; });
+  if(!sub){
+    sub = { id:uid(), testId:test.id, studentId:studentId, demo:false, pages:[], status:"pending", results:null, total:null, created:todayISO() };
+    state.submissions.push(sub);
+  }
+  sub.pages = photos.slice();
+  saveLocal();
+  return sub;
+}
+VIEWS.batch = function(testId){
+  var x = testId ? testById(testId) : state.tests[0];
+  if(!x) return backBtn("tests") + "<div class='notice'>" + esc(t("testsEmpty")) + "</div>";
+  var cls = classById(x.classId);
+  var students = cls ? cls.students : [];
+  if(!batchState || batchState.testId !== x.id) batchState = { testId:x.id, idx:0, photos:[], done:[] };
+  var h = backBtn("test", x.id) + headerHTML(t("batchTitle"), x.title);
+  if(batchState.idx >= students.length){
+    h += "<div class='card'><div class='kv'><span class='k'>" + esc(t("batchSummary")) + "</span><span class='v'>" + batchState.done.length + " / " + students.length + "</span></div></div>";
+    h += "<div class='row'><button class='btn btn-primary' id='batchGradeAll'>" + esc(t("batchGradeAll")) + "</button>" +
+         "<button class='btn btn-ghost' data-go='test' data-id='" + esc(x.id) + "'>" + esc(t("batchLater")) + "</button></div>";
+    h += "<div class='small' style='margin-top:10px' id='batchStatus'></div>";
+    return h;
+  }
+  var stu = students[batchState.idx];
+  h += "<div class='card'><div style='font-size:19px;font-weight:700;color:var(--navy)'>" + esc(stu.name) + "</div>" +
+    "<div class='small'>" + (batchState.idx+1) + " " + esc(t("of")) + " " + students.length + "</div></div>";
+  h += "<div class='dropzone' id='batchDrop'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("photoNote")) + "</span></div>";
+  h += "<div class='photogrid' id='batchPhotos'></div>";
+  h += "<div class='row'><button class='btn btn-primary' id='batchNext'>" + esc(t("batchNext")) + "</button>" +
+       "<button class='btn btn-ghost' id='batchSkip'>" + esc(t("batchSkip")) + "</button></div>";
+  h += "<div style='height:10px'></div><button class='btn btn-ghost' id='batchFinish'>" + esc(t("batchFinish")) + "</button>";
   return h;
 };
 
@@ -1149,7 +1312,7 @@ function renderQList(){
   var el = $("#qList"); if(!el) return;
   el.innerHTML = editTest.questions.map(function(q,i){ return qBlockHTML(q,i); }).join("");
 }
-AFTER.testEdit = function(id){
+AFTER.testEditFull = function(id){
   editTest = JSON.parse($("#txData").textContent);
   renderQList();
   segBind("txLang", function(v){ editTest.language = v; });
@@ -1212,6 +1375,171 @@ AFTER.testEdit = function(id){
   });
 };
 
+AFTER.testEdit = function(id){
+  var t1 = $("#wzTitle"); if(t1) t1.addEventListener("input", function(){ wiz.test.title = t1.value; });
+  var ts = $("#wzSubject"); if(ts) ts.addEventListener("input", function(){ wiz.test.subject = ts.value; });
+  var wc = $("#wzClass"); if(wc) wc.addEventListener("change", function(){ wiz.test.classId = wc.value; });
+  segBind("wzLang", function(v){ wiz.test.language = v; });
+  $$("#view [data-wiznav]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var to = +b.getAttribute("data-wiznav");
+      if(to===2 && !String(wiz.test.title||"").trim()){ toast(t("needTitle")); return; }
+      if(to===4 && !wiz.test.questions.length){ toast(t("wizNeedQ")); return; }
+      wiz.step = to; render();
+    });
+  });
+  var qf = $("#wqForm");
+  if(qf){
+    qf.addEventListener("click", function(ev){
+      var mark = ev.target.closest("[data-mark]");
+      if(mark){ var p = mark.getAttribute("data-mark").split(":"); wiz.qDraft.correct = +p[1]; render(); return; }
+      var add = ev.target.closest("[data-addopt]");
+      if(add){ wiz.qDraft.options.push(""); render(); return; }
+      var ty = ev.target.closest("[data-qtype] button[data-v]");
+      if(ty){
+        wiz.qDraft.type = ty.getAttribute("data-v");
+        if(wiz.qDraft.type==="mc" && !wiz.qDraft.options) wiz.qDraft.options = ["",""];
+        render();
+      }
+    });
+    qf.addEventListener("input", function(ev){
+      var el = ev.target; var v;
+      if((v=el.getAttribute("data-qtext"))!==null) wiz.qDraft.text = el.value;
+      else if((v=el.getAttribute("data-qpts"))!==null) wiz.qDraft.points = +el.value||0;
+      else if((v=el.getAttribute("data-qexp"))!==null) wiz.qDraft.expected = el.value;
+      else if((v=el.getAttribute("data-qalt"))!==null) wiz.qDraft.alternates = el.value.split("\n").map(function(x){ return x.trim(); }).filter(Boolean);
+      else if((v=el.getAttribute("data-qrub"))!==null) wiz.qDraft.rubric = el.value;
+      else if((v=el.getAttribute("data-qsamp"))!==null) wiz.qDraft.sampleAnswer = el.value;
+      else { var o = el.getAttribute("data-opt"); if(o!==null){ var p2 = o.split(":"); wiz.qDraft.options[+p2[1]] = el.value; } }
+    });
+  }
+  var addBtn = $("#wqAddBtn");
+  if(addBtn) addBtn.addEventListener("click", function(){
+    var q = wiz.qDraft;
+    if(!String(q.text||"").trim()){ toast(t("qText")); return; }
+    if(q.type==="mc"){ q.options = (q.options||[]).map(function(o){ return String(o).trim(); }); if(q.options.filter(Boolean).length < 2){ toast(t("mcNeeds")); return; } }
+    if(q.type==="fill" && !String(q.expected||"").trim()){ toast(t("fillNeeds")); return; }
+    if(q.type==="long" && !String(q.rubric||"").trim()){ toast(t("longNeeds")); return; }
+    q.points = +q.points||10;
+    wiz.test.questions.push(JSON.parse(JSON.stringify(q)));
+    wiz.qDraft = { id:uid(), type:"mc", text:"", points:10, options:["",""], correct:0 };
+    toast(t("wizQAdded")); render();
+  });
+  var bankBtn = $("#wqBankBtn");
+  if(bankBtn) bankBtn.addEventListener("click", function(){ wiz.bankOpen = !wiz.bankOpen; render(); });
+  $$("#view [data-wizdel]").forEach(function(b){ b.addEventListener("click", function(){ wiz.test.questions.splice(+b.getAttribute("data-wizdel"),1); render(); }); });
+  $$("#view [data-wizbank]").forEach(function(b){ b.addEventListener("click", function(){ addToBank(wiz.test.questions[+b.getAttribute("data-wizbank")]); }); });
+  $$("#view [data-bankuse]").forEach(function(b){ b.addEventListener("click", function(){ wiz.test.questions.push(bankToQuestion(state.bank[+b.getAttribute("data-bankuse")])); wiz.bankOpen = false; toast(t("wizQAdded")); render(); }); });
+  var sv = $("#wzSaveBtn");
+  if(sv) sv.addEventListener("click", function(){
+    for(var i=0;i<wiz.test.questions.length;i++){
+      var q = wiz.test.questions[i];
+      if(q.type==="mc"){ q.options = (q.options||[]).map(function(o){ return String(o).trim(); }); if(q.options.filter(Boolean).length < 2){ toast(t("mcNeeds")); return; } if(q.correct===null||q.correct===undefined) q.correct = 0; }
+      if(q.type==="fill" && !String(q.expected||"").trim()){ toast(t("fillNeeds")); return; }
+      if(q.type==="long" && !String(q.rubric||"").trim()){ toast(t("longNeeds")); return; }
+      q.points = +q.points||10;
+    }
+    if(!wiz.test.questions.length){ toast(t("wizNeedQ")); return; }
+    var ex = testById(wiz.test.id);
+    if(ex){ Object.assign(ex, wiz.test); } else state.tests.push(wiz.test);
+    var savedId = wiz.test.id;
+    wiz = null;
+    saveLocal(); toast(t("testSaved")); go("test", savedId);
+  });
+};
+
+AFTER.testDup = function(id){
+  var db = $("#dupBtn");
+  if(db) db.addEventListener("click", function(){
+    var x = testById(id); if(!x) return;
+    var c = duplicateTest(x, $("#dupClass").value);
+    state.tests.push(c);
+    saveLocal(); toast(t("dupDone")); go("test", c.id);
+  });
+};
+
+AFTER.bank = function(){
+  $$("#view [data-bankdel]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.bank.splice(+b.getAttribute("data-bankdel"), 1);
+      saveLocal(); render();
+    });
+  });
+};
+
+function renderBatchPhotos(){
+  var el = $("#batchPhotos"); if(!el) return;
+  el.innerHTML = (batchState.photos||[]).map(function(p, i){
+    return "<div class='photo'><img src='" + p.dataUrl + "' alt=''><button class='x' data-delbphoto='" + i + "' type='button'>&times;</button><div class='cap'>" + esc(t("pages")) + " " + (i+1) + " · " + dataURLSizeKB(p.dataUrl) + " KB</div></div>";
+  }).join("");
+  $$("#batchPhotos [data-delbphoto]").forEach(function(b){
+    b.addEventListener("click", function(){ batchState.photos.splice(+b.getAttribute("data-delbphoto"),1); renderBatchPhotos(); });
+  });
+}
+function handleBatchFiles(files){
+  if(!files || !files.length) return;
+  var jobs = Array.prototype.slice.call(files).map(function(f){
+    return new Promise(function(res){
+      var img = new Image();
+      var url = URL.createObjectURL(f);
+      img.onload = function(){
+        URL.revokeObjectURL(url);
+        var max = 1400;
+        var w = img.width, h = img.height;
+        if(Math.max(w,h) > max){ var sc = max/Math.max(w,h); w = Math.round(w*sc); h = Math.round(h*sc); }
+        var c = document.createElement("canvas"); c.width = w; c.height = h;
+        var g = c.getContext("2d");
+        g.filter = "brightness(1.06) contrast(1.08)";
+        g.drawImage(img, 0, 0, w, h);
+        res({ dataUrl:c.toDataURL("image/jpeg", 0.85) });
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); res(null); };
+      img.src = url;
+    });
+  });
+  Promise.all(jobs).then(function(out){
+    out.forEach(function(p){ if(p) batchState.photos.push(p); });
+    renderBatchPhotos();
+  });
+}
+AFTER.batch = function(testId){
+  var x = testById(batchState ? batchState.testId : testId); if(!x) return;
+  var cls = classById(x.classId);
+  var students = cls ? cls.students : [];
+  var drop = $("#batchDrop");
+  if(drop) drop.addEventListener("click", function(){ var fp = $("#filePick"); fp.value = ""; fp.click(); });
+  $("#filePick").addEventListener("change", function(ev){ handleBatchFiles(ev.target.files); });
+  renderBatchPhotos();
+  var next = $("#batchNext");
+  if(next) next.addEventListener("click", function(){
+    var stu = students[batchState.idx];
+    if(stu && batchState.photos.length){ saveBatchSubmission(x, stu.id, batchState.photos); batchState.done.push(stu.id); }
+    batchState.photos = []; batchState.idx++; render();
+  });
+  var skip = $("#batchSkip");
+  if(skip) skip.addEventListener("click", function(){ batchState.photos = []; batchState.idx++; render(); });
+  var fin = $("#batchFinish");
+  if(fin) fin.addEventListener("click", function(){
+    var stu = students[batchState.idx];
+    if(stu && batchState.photos.length){ saveBatchSubmission(x, stu.id, batchState.photos); batchState.done.push(stu.id); }
+    batchState.photos = []; batchState.idx = students.length; render();
+  });
+  var ga = $("#batchGradeAll");
+  if(ga) ga.addEventListener("click", function(){
+    ga.disabled = true; ga.textContent = t("grading") + "...";
+    var pending = subsForTest(x.id).filter(function(s){ return s.status==="pending"; });
+    var i = 0;
+    function nextOne(){
+      if(i >= pending.length){ go("test", x.id); return; }
+      gradeSubmission(x, pending[i]).then(function(){ i++; nextOne(); }).catch(function(e){
+        var st = $("#batchStatus"); if(st) st.textContent = e.message;
+        i++; nextOne();
+      });
+    }
+    nextOne();
+  });
+};
+
 AFTER.capture = function(testId){
   capState = JSON.parse($("#capData").textContent);
   var testSel = $("#capTest"), stuSel = $("#capStudent");
@@ -1225,6 +1553,8 @@ AFTER.capture = function(testId){
   $("#gradeBtn").addEventListener("click", function(){
     runCaptureGrading();
   });
+  var bb = $("#capBatchBtn");
+  if(bb) bb.addEventListener("click", function(){ go("batch", $("#capTest").value); });
   renderCapPhotos();
 };
 function renderCapPhotos(){
@@ -1305,6 +1635,21 @@ AFTER.review = function(subId){
       sub.results[+b.getAttribute("data-unflag")].flagged = false;
       if(!sub.results.some(function(r){ return r.flagged; })) sub.status = "reviewed";
       saveLocal(); render();
+    });
+  });
+  $$("#view [data-accept]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var sub = state.submissions.find(function(s){ return s.id===subId; });
+      var x = testById(sub.testId);
+      var r = sub.results[+b.getAttribute("data-accept")];
+      var q = x.questions.find(function(y){ return y.id===r.qId; });
+      if(!q) return;
+      q.alternates = q.alternates||[];
+      if(r.read && q.alternates.indexOf(r.read)===-1) q.alternates.push(r.read);
+      r.awarded = +q.points||0; r.flagged = false;
+      if(!sub.results.some(function(z){ return z.flagged; })) sub.status = "reviewed";
+      sub.total = subTotal(sub);
+      saveLocal(); toast(t("spellingAccepted")); render();
     });
   });
 };
@@ -1404,6 +1749,28 @@ function runSelfTest(){
     state.settings.scale = "points";
     check("pass mark", passed(45,60)===true && passed(30,60)===false);
     check("parseGradeJSON", (function(){ var a = parseGradeJSON('note {"answers":[{"q":1,"read":"אור","awarded":10,"confidence":"high","note":"ok"}]} tail'); return a[0].awarded===10; })());
+    /* spelling tolerance */
+    check("matchFill exact", matchFill("אור", {expected:"אור", alternates:[]})===true);
+    check("matchFill malei/chaser", matchFill("קידוש", {expected:"קדוש", alternates:[]})===true);
+    check("matchFill alef/ayin", matchFill("עיר", {expected:"איר", alternates:[]})===true);
+    check("matchFill final letter", matchFill("מלכ", {expected:"מלך", alternates:[]})===true);
+    check("matchFill niqqud", matchFill("אֹור", {expected:"אור", alternates:[]})===true);
+    check("matchFill wrong", matchFill("חושך", {expected:"אור", alternates:[]})===false);
+    check("matchFill english", matchFill("Light", {expected:"light", alternates:[]})===true);
+    /* duplicate + bank (pure) */
+    check("duplicateTest", (function(){ var c = duplicateTest(testById("demo-test"), "demo-class"); return c.id!=="demo-test" && c.questions.length===5 && c.questions[0].id!=="dq1" && c.title===testById("demo-test").title && c.demo===false; })());
+    check("bank add/remove", (function(){
+      var n = state.bank.length;
+      addToBank({type:"fill", text:"q?", points:5, expected:"אור", alternates:[]});
+      var ok = state.bank.length===n+1 && bankToQuestion(state.bank[state.bank.length-1]).expected==="אור";
+      state.bank.pop(); saveLocal();
+      return ok && state.bank.length===n;
+    })());
+    check("home has steps", VIEWS.home().indexOf("steps")!==-1 && VIEWS.home().indexOf("btn-big")!==-1);
+    check("wizard renders", VIEWS.testEdit("new").indexOf("wzTitle")!==-1);
+    check("batch renders", VIEWS.batch("demo-test").indexOf("batchDrop")!==-1);
+    check("print test renders", VIEWS.printTest("demo-test").indexOf("printsheet")!==-1);
+    check("student page renders", VIEWS.student("demo-s1").indexOf("מוישי")!==-1);
     /* demo grading flow on a clone */
     var test = testById("demo-test");
     var sub = JSON.parse(JSON.stringify(state.submissions.find(function(s){ return s.id==="demo-sub-demo-s1"; })));
@@ -1419,9 +1786,24 @@ function runSelfTest(){
         return demoGrade(test, sub3).then(function(a3){
           applyGradeAnswers(test, sub3, a3);
           check("demo s3 total", subTotal(sub3)===50, "got " + subTotal(sub3));
-          var st = classStats(test);
-          check("classStats count before save", st.count===0, "graded subs in live state: " + st.count);
-          finish();
+          var subA = JSON.parse(JSON.stringify(state.submissions.find(function(s){ return s.id==="demo-sub-demo-s1"; })));
+          var subB = JSON.parse(JSON.stringify(state.submissions.find(function(s){ return s.id==="demo-sub-demo-s2"; })));
+          return demoGrade(test, subA).then(function(aA){
+            applyGradeAnswers(test, subA, aA);
+            return demoGrade(test, subB).then(function(aB){
+              applyGradeAnswers(test, subB, aB);
+              var keepSubs = state.submissions;
+              state.submissions = [subA, subB];
+              var p1 = studentProgress("demo-s1");
+              check("progress s1", p1.rows.length===1 && Math.round(p1.avg)===100, "avg " + p1.avg);
+              var p2 = studentProgress("demo-s2");
+              check("progress s2", p2.rows.length===1 && Math.round(p2.avg)===50, "avg " + p2.avg);
+              state.submissions = keepSubs;
+              var st = classStats(test);
+              check("classStats count before save", st.count===0, "graded subs in live state: " + st.count);
+              finish();
+            });
+          });
         });
       });
     }).catch(function(e){ check("demo grading", false, e.message); finish(); });
@@ -1487,7 +1869,7 @@ function boot(){
     p = document.createElement("div");
     p.id = "menuPanel";
     p.style.cssText = "position:fixed;top:64px;inset-inline-end:16px;z-index:60;background:#fffdf6;border:1px solid #e2dbc7;border-radius:10px;box-shadow:0 8px 30px rgba(14,42,64,.18);padding:6px;min-width:200px";
-    [["tests",t("myTests")],["classes",t("myClasses")],["settings",t("settings")],["account",t("account")],["feedback",t("feedback")]].forEach(function(it){
+    [["tests",t("myTests")],["classes",t("myClasses")],["bank",t("bankTitle")],["settings",t("settings")],["account",t("account")],["feedback",t("feedback")]].forEach(function(it){
       var b = document.createElement("button");
       b.textContent = it[1];
       b.style.cssText = "display:block;width:100%;text-align:start;background:none;border:none;padding:11px 12px;font:inherit;font-size:16px;color:#0e2a40;cursor:pointer";
