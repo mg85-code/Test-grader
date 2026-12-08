@@ -272,3 +272,31 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
 .demobar-b .btn{flex:1;text-align:center}
 .demoopen{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);font-weight:700}
 .demoopen .arr{font-size:20px;line-height:1}
+
+/* ===== Direction C: Sand & Olive. Soft, centered, rounded, calm green. ===== */
+:root{--paper:#f7f1e3;--paper-2:#efe6d0;--ink:#2b2f22;--ink-2:#3d4430;--muted:#6f6a58;--line:#e0d6bb;--line-strong:#cfc29c;--line-soft:#ebe3cc;--brick:#b4532a;--olive:#4f6b3a;--olive-2:#3f5830;--olive-soft:#e4ebd2;--radius:16px}
+body{background:var(--paper)}
+.topbar{justify-content:space-between;align-items:center}
+.brand .name::after{color:var(--olive)}
+.rule-strong{height:1px;background:var(--line-strong)}
+.home-hero{text-align:center}
+.home-hero h1{font-size:34px;margin:30px 0 8px}
+.home-hero h1::after{background:var(--olive);border-radius:50%;width:10px;height:10px}
+.home-hero .lede{margin-inline:auto;text-align:center}
+.btn{border-radius:999px;display:flex;align-items:center;justify-content:center;text-align:center;gap:12px}
+.btn-primary{background:var(--olive);color:#fff}
+.btn-primary:active{background:var(--olive-2)}
+.btn-big{padding:17px 24px;font-size:19px}
+.btn-big::after{content:"";width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.22) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") center/16px no-repeat;flex:none}
+html[dir=ltr] .btn-big::after{transform:scaleX(-1)}
+.btn-ghost,.btn-gold{border-color:var(--olive);color:var(--olive-2);background:none}
+.steps{border:none;gap:10px;padding:0;margin-top:26px}
+.step{background:var(--paper-2);border-radius:18px;padding:16px 10px;text-align:center}
+.step:nth-child(1){background:var(--olive-soft)}
+.step:first-child .stepnum{color:var(--olive-2)}
+.democard{background:var(--olive);border:none;border-radius:22px;padding:22px 20px;text-align:center;color:#fff}
+.democard .eyebrow{color:#dbe6c4}.democard h2{color:#fff;font-size:22px}.democard .meta{color:#e4ecd2}
+.demoopen{background:#fff;color:var(--olive-2);border:none;border-radius:999px;padding:15px 22px}
+.demoopen .arr{background:var(--olive-soft);width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:17px}
+.demobar,.demobanner{border-radius:16px}
+input,select,textarea{border-radius:12px}
