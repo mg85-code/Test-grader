@@ -60,6 +60,8 @@ en:{
   avg:"Average", answered:"answered", correct:"correct",
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
   keySaved:"Key saved on this device only.",
+  keyHelp:"Claude keys come from console.anthropic.com, OpenAI keys from platform.openai.com. Each test costs a few cents.",
+  testKey:"Check that the key works", keyTesting:"Checking...", keyOk:"The key works.", keyEmpty:"Paste a key first.",
   madeWith:"Your data stays in your account.",
   menu:"Menu", close:"Close",
   q:"Question", of:"of", and:"and",
@@ -151,6 +153,8 @@ he:{
   avg:"ממוצע", answered:"ענו", correct:"נכון",
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
   keySaved:"המפתח נשמר רק במכשיר הזה.",
+  keyHelp:"מפתח Claude מקבלים ב-console.anthropic.com, ומפתח OpenAI ב-platform.openai.com. כל בדיקת מבחן עולה כמה סנטים.",
+  testKey:"בדיקה שהמפתח עובד", keyTesting:"בודק...", keyOk:"המפתח עובד.", keyEmpty:"הדביקו קודם מפתח.",
   madeWith:"הנתונים נשארים בחשבון שלכם.",
   menu:"תפריט", close:"סגירה",
   q:"שאלה", of:"מתוך", and:"ו",
@@ -526,6 +530,8 @@ function pushCloud(){
   var ref = fsM.doc(FB.db, "graderUsers", FB.user.uid);
   var data = JSON.parse(JSON.stringify(state));
   delete data.settings.apiKey; /* the AI key never leaves the device */
+  /* Photos stay on the device: a Firestore doc is capped at 1 MB, and photos would make every sync fail silently. */
+  (data.submissions||[]).forEach(function(sb){ if(sb.pages){ sb.pageCount = sb.pages.length; sb.pages = []; } });
   fsM.setDoc(ref, { data:data, updated:Date.now() }, { merge:true }).catch(function(){});
 }
 function pullCloud(){
@@ -537,8 +543,11 @@ function pullCloud(){
     var d = snap.data();
     if(d && d.data && d.data.updated && d.data.updated > state.updated){
       var keepKey = state.settings.apiKey;
+      var localPages = {};
+      state.submissions.forEach(function(sb){ if(sb.pages && sb.pages.length) localPages[sb.id] = sb.pages; });
       state = d.data;
       state.settings.apiKey = keepKey;
+      (state.submissions||[]).forEach(function(sb){ if(localPages[sb.id]) sb.pages = localPages[sb.id]; });
       saveLocal();
     }
     render();
@@ -547,6 +556,24 @@ function pullCloud(){
 function signOut(){
   if(!FB.ready) return;
   FB._m.authM.signOut(FB.auth).then(function(){ FB.user = null; render(); });
+}
+function friendlyAuthError(e){
+  var he = (state.settings.uiLang||"he")==="he";
+  var c = String((e && (e.code || e.message)) || "");
+  var map = {
+    "invalid-credential":["האימייל או הסיסמה לא נכונים.","Wrong email or password."],
+    "wrong-password":["האימייל או הסיסמה לא נכונים.","Wrong email or password."],
+    "user-not-found":["האימייל או הסיסמה לא נכונים.","Wrong email or password."],
+    "invalid-email":["כתובת האימייל לא תקינה.","That email address is not valid."],
+    "email-already-in-use":["כבר יש חשבון עם האימייל הזה. נסו להיכנס.","There is already an account with this email. Try signing in."],
+    "weak-password":["הסיסמה קצרה מדי. לפחות 6 תווים.","The password is too short. Use at least 6 characters."],
+    "too-many-requests":["יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.","Too many tries. Wait a few minutes and try again."],
+    "network-request-failed":["אין חיבור לאינטרנט.","No internet connection."],
+    "popup-closed-by-user":["החלון נסגר לפני שההתחברות הסתיימה.","The window was closed before sign-in finished."],
+    "popup-blocked":["הדפדפן חסם את החלון. אפשרו חלונות קופצים ונסו שוב.","The browser blocked the window. Allow pop-ups and try again."]
+  };
+  for(var k in map){ if(c.indexOf(k)!==-1) return map[k][he?0:1]; }
+  return he ? "ההתחברות נכשלה. נסו שוב." : "Sign-in failed. Try again.";
 }
 function signInEmail(email, pw, create){
   if(!FB.ready){ toast(t("noKey")); return Promise.reject(new Error("firebase not ready")); }
@@ -633,6 +660,7 @@ function gradePrompt(test){
   var lines = [];
   lines.push("You are grading a handwritten student test. The test language is " + test.language + ".");
   lines.push("Students write in Hebrew print, Hebrew cursive (ksav yad), English, or Yiddish. Hebrew cursive letters can be hard to read. Transcribe exactly what you see. If a word is unclear, say so and mark confidence low. Never guess a correct answer when the handwriting is unclear.");
+  lines.push("Write each short note in " + ((state.settings.uiLang||"he")==="he" ? "Hebrew" : "English") + ". Keep the \"read\" field exactly in the language written on the page.");
   lines.push("Test: " + test.title);
   if(test.instructions) lines.push("Instructions: " + test.instructions);
   lines.push("Answer key:");
@@ -666,7 +694,7 @@ function callClaude(images, prompt){
     headers:{ "content-type":"application/json", "x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
     body: JSON.stringify({ model:model, max_tokens:3000, messages:[{ role:"user", content:content }] })
   }).then(function(r){
-    if(!r.ok) return r.text().then(function(tx){ throw new Error("Claude " + r.status + ": " + tx.slice(0,200)); });
+    if(!r.ok) return r.text().then(function(tx){ throw new Error(friendlyAIError(r.status,"claude")); });
     return r.json();
   }).then(function(j){
     var txt = ""; (j.content||[]).forEach(function(b){ if(b.type==="text") txt += b.text; });
@@ -682,12 +710,20 @@ function callOpenAI(images, prompt){
     headers:{ "content-type":"application/json", "authorization":"Bearer " + key },
     body: JSON.stringify({ model:"gpt-4o", max_tokens:3000, messages:[{ role:"user", content:content }], response_format:{ type:"json_object" } })
   }).then(function(r){
-    if(!r.ok) return r.text().then(function(tx){ throw new Error("OpenAI " + r.status + ": " + tx.slice(0,200)); });
+    if(!r.ok) return r.text().then(function(tx){ throw new Error(friendlyAIError(r.status,"openai")); });
     return r.json();
   }).then(function(j){
     var txt = (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || "";
     return parseGradeJSON(txt);
   });
+}
+function friendlyAIError(status, provider){
+  var he = (state.settings.uiLang||"he")==="he";
+  if(status===401 || status===403) return he ? "המפתח לא התקבל. בדקו שהעתקתם אותו נכון, ושהספק שנבחר בהגדרות הוא הספק של המפתח." : "The key was not accepted. Check that you copied it correctly and that the provider in Settings matches the key.";
+  if(status===429) return he ? "הספק מגביל כרגע את הבקשות או שנגמר היתרה בחשבון. נסו שוב בעוד רגע, ובדקו את היתרה." : "The provider is limiting requests, or the account balance is empty. Try again in a moment and check the balance.";
+  if(status===413) return he ? "התמונות גדולות מדי. נסו פחות דפים לתלמיד." : "The photos are too large. Try fewer pages per student.";
+  if(status>=500) return he ? "הספק לא זמין כרגע. נסו שוב בעוד כמה דקות." : "The provider is down right now. Try again in a few minutes.";
+  return he ? "הבדיקה נכשלה. נסו שוב." : "Grading failed. Try again.";
 }
 function parseGradeJSON(txt){
   var m = txt.match(/\{[\s\S]*\}/);
@@ -728,8 +764,13 @@ function demoGrade(test, sub){
 }
 function applyGradeAnswers(test, sub, answers){
   sub.results = test.questions.map(function(q, i){
-    var a = answers[i] || { read:"", awarded:0, confidence:"low", note:"" };
+    var a = answers.find(function(x){ return x && +x.q === i+1; }) || answers[i] || { read:"", awarded:0, confidence:"low", note:"" };
     var awarded = clamp(+a.awarded||0, 0, +q.points||0);
+    /* The spelling rule is deterministic: if the read answer matches the key (or an accepted alternate), give full points. */
+    if(q.type==="fill" && a.read && awarded < (+q.points||0) && matchFill(a.read, q)){
+      awarded = +q.points||0;
+      a = { read:a.read, confidence:a.confidence, note:(state.settings.uiLang==="en" ? "Matches the expected answer." : "תואם לתשובה הצפויה.") };
+    }
     if(state.settings.rounding==="whole") awarded = Math.round(awarded);
     return { qId:q.id, read:a.read||"", awarded:awarded, confidence:(a.confidence||"low"), note:a.note||"", flagged:(a.confidence==="low") };
   });
@@ -743,7 +784,13 @@ function gradeSubmission(test, sub){
   var imgs = imagesForGrading(sub);
   if(!imgs.length) return Promise.reject(new Error(t("noPhotos")));
   var fn = state.settings.apiProvider === "openai" ? callOpenAI : callClaude;
-  return fn(imgs, gradePrompt(test)).then(function(a){ applyGradeAnswers(test, sub, a); saveLocal(); return sub; });
+  return fn(imgs, gradePrompt(test)).then(function(a){ applyGradeAnswers(test, sub, a); saveLocal(); return sub; }).catch(function(e){
+    var he = (state.settings.uiLang||"he")==="he";
+    var m = String(e && e.message || "");
+    if(e instanceof TypeError || /failed to fetch|networkerror|load failed/i.test(m)) throw new Error(he ? "אין חיבור לספק ה-AI. בדקו את האינטרנט ונסו שוב." : "Could not reach the AI provider. Check the internet and try again.");
+    if(/gradable JSON|no answers|JSON/i.test(m)) throw new Error(he ? "ה-AI לא החזיר תשובה שאפשר לקרוא. נסו שוב, או צלמו מחדש בצורה ישרה ובאור טוב." : "The AI did not return a readable answer. Try again, or retake the photo straight on in good light.");
+    throw e;
+  });
 }
 
 
@@ -1192,6 +1239,8 @@ VIEWS.settings = function(){
     "<button type='button' data-v='openai' class='" + (s.apiProvider==="openai"?"on":"") + "'>OpenAI</button></div>";
   h += "<label>" + esc(t("apiKey")) + "</label><input type='password' id='apiKeyIn' value='" + esc(s.apiKey||"") + "' placeholder='sk-...'>";
   if(!s.apiKey) h += "<div class='quiet'>" + esc(t("noKey")) + "</div>";
+  h += "<p class='small'>" + esc(t("keyHelp")) + "</p>";
+  h += "<button class='btn btn-ghost' id='testKeyBtn' type='button'>" + esc(t("testKey")) + "</button><div class='small' id='keyTestMsg' style='margin-top:8px'></div>";
   h += "<div style='height:16px'></div><button class='btn btn-primary' id='saveSetBtn'>" + esc(t("save")) + "</button>";
   h += "<hr class='rule'><h3>" + esc(t("demo")) + "</h3>" +
     "<div class='row'><button class='btn btn-ghost' id='restoreDemoBtn'>" + esc(t("restoreDemo")) + "</button>" +
@@ -1669,6 +1718,17 @@ AFTER.settings = function(){
     state.settings.apiKey = $("#apiKeyIn").value.trim();
     saveLocal(); toast(state.settings.apiKey ? t("keySaved") : t("settingsSaved"));
   });
+  $("#testKeyBtn").addEventListener("click", function(){
+    var key = $("#apiKeyIn").value.trim(), msg = $("#keyTestMsg");
+    if(!key){ msg.textContent = t("keyEmpty"); return; }
+    msg.textContent = t("keyTesting");
+    var openai = state.settings.apiProvider === "openai";
+    var req = openai
+      ? fetch("https://api.openai.com/v1/models", { headers:{ "authorization":"Bearer " + key } })
+      : fetch("https://api.anthropic.com/v1/models", { headers:{ "x-api-key":key, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" } });
+    req.then(function(r){ msg.textContent = r.ok ? t("keyOk") : friendlyAIError(r.status); })
+       .catch(function(){ msg.textContent = (state.settings.uiLang==="en") ? "Could not reach the provider. Check the internet." : "אין חיבור לספק. בדקו את האינטרנט."; });
+  });
   $("#restoreDemoBtn").addEventListener("click", function(){ restoreDemo(); toast(t("demoTest")); go("home"); });
   $("#clearDemoBtn").addEventListener("click", function(){ clearDemo(); toast(t("demoTest")); go("home"); });
 };
@@ -1679,14 +1739,14 @@ AFTER.account = function(){
   function creds(){ return { email:$("#authEmail").value.trim(), pw:$("#authPw").value }; }
   if(si) si.addEventListener("click", function(){
     var c = creds();
-    signInEmail(c.email, c.pw, false).then(function(){ render(); }).catch(function(e){ authErr(e.message); });
+    signInEmail(c.email, c.pw, false).then(function(){ render(); }).catch(function(e){ authErr(friendlyAuthError(e)); });
   });
   if(su) su.addEventListener("click", function(){
     var c = creds();
-    signInEmail(c.email, c.pw, true).then(function(){ render(); }).catch(function(e){ authErr(e.message); });
+    signInEmail(c.email, c.pw, true).then(function(){ render(); }).catch(function(e){ authErr(friendlyAuthError(e)); });
   });
   if(gg) gg.addEventListener("click", function(){
-    signInGoogle().then(function(){ render(); }).catch(function(e){ authErr(e.message); });
+    signInGoogle().then(function(){ render(); }).catch(function(e){ authErr(friendlyAuthError(e)); });
   });
   var sp = $("#saveProfBtn");
   if(sp) sp.addEventListener("click", function(){
@@ -1840,6 +1900,17 @@ function runSelfTest(){
         try{ flagged = sessionStorage.getItem("tgStatsVisit") === "1"; }catch(e){}
         countVisit();
         return flagged;
+      })());
+      check("AI fill re-check gives full points on spelling match", (function(){
+        var tq = { id:"tq", type:"fill", points:10, expected:"ביום הרביעי", alternates:[] };
+        var tt = { id:"tt", questions:[tq] }, sb = {};
+        applyGradeAnswers(tt, sb, [{ q:1, read:"ביום הרבעי", awarded:0, confidence:"high", note:"x" }]);
+        return sb.results[0].awarded === 10;
+      })());
+      check("AI answers matched by question number", (function(){
+        var tt = { id:"tt", questions:[{ id:"a", type:"mc", points:5, options:["x","y"], correct:0 },{ id:"b", type:"mc", points:5, options:["x","y"], correct:0 }] }, sb = {};
+        applyGradeAnswers(tt, sb, [{ q:2, read:"x", awarded:5, confidence:"high" },{ q:1, read:"y", awarded:0, confidence:"high" }]);
+        return sb.results[0].awarded === 0 && sb.results[1].awarded === 5;
       })());
       check("stats bump safe offline", (function(){ try{ bumpStats("visits"); bumpStats("accounts"); return true; }catch(e){ return false; } })());
       var pre = document.createElement("pre");
