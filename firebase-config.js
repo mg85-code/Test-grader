@@ -1,0 +1,1 @@
+window.FB_CONFIG={apiKey:"AIzaSyCOf7YXC2Zi10BxPcRpS0zZ8Q1uPuqmCAc",authDomain:"learning-tracker-ca12f.firebaseapp.com",projectId:"learning-tracker-ca12f",storageBucket:"learning-tracker-ca12f.firebasestorage.app",messagingSenderId:"823203705737",appId:"1:823203705737:web:0fa13036537fd34521a758"};

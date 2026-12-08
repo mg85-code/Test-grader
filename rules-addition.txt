@@ -1,0 +1,11 @@
+/* Firestore rules addition for Test Grader.
+   Merge into the existing ruleset for project learning-tracker-ca12f.
+   The app stores one document per teacher: graderUsers/{uid} with fields
+   { data, updated }. The teacher's AI key is never written here.
+   Admin read for Mendel's uid (r8JNkCKeq5c5bSquMuyVwbJasgI3) follows the
+   same pattern as the other apps. */
+
+match /graderUsers/{uid} {
+  allow read, write: if request.auth != null && request.auth.uid == uid;
+  allow read: if request.auth != null && request.auth.uid == "r8JNkCKeq5c5bSquMuyVwbJasgI3";
+}

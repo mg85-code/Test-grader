@@ -1,0 +1,183 @@
+/* Test Grader — calm, classy, navy + cream + restrained gold.
+   No gradients, no bubbles, no decoration. Breathing room everywhere. */
+
+:root{
+  --navy:#0e2a40;
+  --navy-2:#16374f;
+  --navy-soft:#e9eef2;
+  --cream:#f8f3e8;
+  --paper:#fffdf6;
+  --gold:#a8852e;
+  --gold-soft:#efe3bd;
+  --ink:#1e2a33;
+  --muted:#687781;
+  --line:#e2dbc7;
+  --line-soft:#ece5d2;
+  --good:#2e7d4f;
+  --warn:#96690f;
+  --bad:#9c3a2c;
+  --radius:10px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--cream);
+  color:var(--ink);
+  font-family:"Noto Serif Hebrew","Frank Ruhl Libre",Georgia,"Times New Roman",serif;
+  font-size:17px;
+  line-height:1.55;
+}
+[dir="rtl"] body{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif}
+
+.shell{max-width:560px;margin:0 auto;padding:0 20px 64px}
+a{color:var(--navy)}
+
+/* ---------- header ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 0 6px;
+}
+.brand{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif}
+.brand .name{font-size:21px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:700}
+.brand .sub{font-size:13px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+.iconbtn{
+  background:none;border:1px solid var(--line);border-radius:999px;
+  padding:7px 14px;font-size:14px;color:var(--navy);cursor:pointer;
+  font-family:inherit;background:var(--paper);
+}
+.iconbtn:active{transform:scale(.97)}
+
+/* ---------- type ---------- */
+h1{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif;font-size:30px;line-height:1.25;color:var(--navy);margin:26px 0 6px;font-weight:700}
+h2{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif;font-size:22px;color:var(--navy);margin:28px 0 8px;font-weight:700}
+h3{font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif;font-size:18px;color:var(--navy);margin:20px 0 6px;font-weight:700}
+.lede{color:var(--muted);font-size:16px;margin:0 0 22px}
+.small{font-size:14px;color:var(--muted)}
+.center{text-align:center}
+.rule{border:none;border-top:1px solid var(--line);margin:26px 0}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:block;width:100%;text-align:center;cursor:pointer;
+  font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif;
+  font-size:18px;font-weight:700;letter-spacing:.02em;
+  padding:15px 18px;border-radius:var(--radius);border:1px solid transparent;
+  text-decoration:none;
+}
+.btn-primary{background:var(--navy);color:#f8f3e8}
+.btn-primary:active{background:var(--navy-2)}
+.btn-gold{background:var(--gold);color:#fffdf6}
+.btn-ghost{background:var(--paper);border-color:var(--line);color:var(--navy);font-weight:600}
+.btn-danger{background:var(--paper);border-color:#e3c3bc;color:var(--bad);font-weight:600}
+.btn-small{width:auto;display:inline-block;padding:8px 16px;font-size:15px}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+.linklike{background:none;border:none;padding:0;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:15px}
+
+/* ---------- cards and rows ---------- */
+.card{
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:var(--radius);padding:18px 18px 16px;margin:0 0 14px;
+}
+.card h3{margin-top:0}
+.menurow{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:15px 18px;margin:0 0 10px;cursor:pointer;width:100%;
+  font:inherit;font-size:17px;color:var(--ink);text-align:start;
+}
+.menurow .t{font-weight:700;color:var(--navy);font-family:"Frank Ruhl Libre","Noto Serif Hebrew",Georgia,serif}
+.menurow .d{font-size:14px;color:var(--muted)}
+.menurow .chev{color:var(--gold);font-size:18px;flex:none}
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line-soft);font-size:16px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700;color:var(--navy);text-align:end}
+.pill{
+  display:inline-block;font-size:13px;font-weight:700;letter-spacing:.04em;
+  padding:3px 10px;border-radius:999px;border:1px solid var(--line);
+  color:var(--navy);background:var(--navy-soft);
+}
+.pill.gold{background:var(--gold-soft);border-color:#dcc98f;color:#6d5514}
+.pill.warn{background:#f7ead0;border-color:#e0c48d;color:var(--warn)}
+.pill.bad{background:#f6ddd7;border-color:#e0b3a8;color:var(--bad)}
+.pill.good{background:#dcefe2;border-color:#b3d8bf;color:var(--good)}
+
+/* ---------- forms ---------- */
+label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin:16px 0 6px;letter-spacing:.02em}
+input[type=text],input[type=email],input[type=password],input[type=number],textarea,select{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);
+  background:var(--paper);border:1px solid var(--line);border-radius:8px;
+  padding:11px 12px;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(168,133,46,.15)}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:13.5px;color:var(--muted);margin:6px 0 0}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper)}
+.seg button{flex:1;padding:10px 6px;background:none;border:none;font:inherit;font-size:15px;color:var(--muted);cursor:pointer}
+.seg button.on{background:var(--navy);color:#f8f3e8;font-weight:700}
+.checkline{display:flex;align-items:flex-start;gap:10px;margin:14px 0;font-size:16px}
+.checkline input{width:20px;height:20px;margin-top:2px;accent-color:var(--navy)}
+
+/* ---------- question blocks ---------- */
+.qblock{border:1px solid var(--line);border-radius:var(--radius);background:var(--paper);padding:16px;margin:0 0 12px}
+.qblock .qhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.qblock .qnum{font-family:"Frank Ruhl Libre",Georgia,serif;font-weight:700;color:var(--navy)}
+.qblock .pts{font-size:14px;color:var(--muted);white-space:nowrap}
+.qtext{font-size:17px;margin:8px 0 4px}
+.qmeta{font-size:14.5px;color:var(--muted)}
+.qmeta b{color:var(--ink)}
+.optline{display:flex;gap:8px;align-items:center;margin:6px 0}
+.optline input{flex:1}
+.optline .mark{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--paper);cursor:pointer;font:inherit;font-size:14px;color:var(--muted)}
+.optline .mark.on{background:var(--good);border-color:var(--good);color:#fff}
+
+/* ---------- photos ---------- */
+.photogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.photo{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.photo img{display:block;width:100%;height:auto}
+.photo .x{
+  position:absolute;top:6px;inset-inline-end:6px;width:28px;height:28px;border-radius:50%;
+  border:none;background:rgba(14,42,64,.85);color:#fff;font-size:16px;cursor:pointer;line-height:1;
+}
+.photo .cap{font-size:12.5px;color:var(--muted);padding:6px 8px;border-top:1px solid var(--line-soft)}
+.dropzone{
+  border:1.5px dashed var(--line);border-radius:var(--radius);background:var(--paper);
+  padding:26px 16px;text-align:center;color:var(--muted);cursor:pointer;
+}
+.dropzone b{color:var(--navy)}
+
+/* ---------- results ---------- */
+.score-big{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:44px;font-weight:700;color:var(--navy);line-height:1.1}
+.score-sub{color:var(--muted);font-size:15px}
+.bar{height:8px;background:var(--navy-soft);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+.flagbox{border-inline-start:3px solid var(--gold);background:#fbf6e4;padding:12px 14px;border-radius:0 8px 8px 0;margin:10px 0}
+.flagbox.low{border-color:var(--bad);background:#fbf0ed}
+table.tbl{width:100%;border-collapse:collapse;font-size:15.5px}
+table.tbl th{text-align:start;color:var(--muted);font-weight:600;font-size:13.5px;padding:8px 6px;border-bottom:1px solid var(--line)}
+table.tbl td{padding:9px 6px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+table.tbl tr:last-child td{border-bottom:none}
+
+/* ---------- misc ---------- */
+.notice{background:var(--navy-soft);border:1px solid #d4dde3;border-radius:var(--radius);padding:14px 16px;font-size:15px;margin:0 0 14px}
+.notice.gold{background:#fbf6e4;border-color:#e6d6a8}
+.notice.warn{background:#fbf0ed;border-color:#e8c4b8}
+.toast{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:50;
+  background:var(--navy);color:#f8f3e8;padding:12px 20px;border-radius:999px;
+  font-size:15px;box-shadow:0 6px 24px rgba(14,42,64,.3);max-width:90vw;text-align:center;
+}
+.spinner{width:22px;height:22px;border:3px solid var(--navy-soft);border-top-color:var(--navy);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+.footer{margin-top:44px;padding-top:16px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted);text-align:center}
+.hidden{display:none !important}
+pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px solid var(--line);padding:12px;border-radius:8px}
+@media (max-width:420px){
+  body{font-size:16.5px}
+  h1{font-size:27px}
+  .shell{padding:0 16px 56px}
+}
