@@ -251,3 +251,24 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
   .printsheet{border:none;padding:0}
   .card,.qblock{break-inside:avoid}
 }
+
+/* ---------- dialog + password eye ---------- */
+.dlgwrap{position:fixed;inset:0;z-index:90;background:rgba(38,34,30,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.dlgcard{background:var(--paper);border:1px solid var(--line-strong);border-top:2px solid var(--ink);width:100%;max-width:380px;padding:22px 20px 20px}
+.dlgmsg{font-size:17px;line-height:1.5;color:var(--ink);margin-bottom:20px}
+.dlgbtns{display:flex;gap:10px}
+.dlgbtns .btn{flex:1}
+.btn-dangerfill{background:var(--brick);color:#fff;border:1px solid var(--brick);font-weight:700}
+.pwwrap{position:relative}
+.pwwrap input{padding-inline-end:48px}
+.eye{position:absolute;top:0;bottom:0;inset-inline-end:0;width:46px;background:none;border:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.eye:hover{color:var(--ink)}
+
+/* ---------- demo mode ---------- */
+.demobar{margin:12px 0 0;padding:12px 14px;border:1px solid var(--brick);border-inline-start:4px solid var(--brick);background:var(--brick-soft);display:flex;flex-direction:column;gap:10px}
+.demobar-t{display:flex;flex-direction:column;font-size:14px;color:var(--muted)}
+.demobar-t b{color:var(--brick);font-size:15px}
+.demobar-b{display:flex;gap:10px}
+.demobar-b .btn{flex:1;text-align:center}
+.demoopen{margin-top:16px;display:flex;align-items:center;justify-content:center;gap:10px;border:2px solid var(--ink);font-weight:700}
+.demoopen .arr{font-size:20px;line-height:1}

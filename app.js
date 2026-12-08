@@ -59,7 +59,12 @@ en:{
   noSubs:"No submissions yet for this test.",
   avg:"Average", answered:"answered", correct:"correct",
   needKey:"Add your AI key in Settings to grade real tests, or run the demo test to see the flow.",
-  keySaved:"Key saved on this device only.", resultWord:"Result",
+  keySaved:"Key saved on this device only.",
+  demoModeTitle:"Demo mode", demoModeLine:"Try everything, no account and no AI key", demoModeSub:"Make a test, photograph, grade, review, print. Sample data only, kept apart from your real work.",
+  demoOpen:"Open demo mode", demoModeOn:"Demo mode", demoModeNote:"Sample data. Nothing here touches your real work.", demoReset:"Start over", demoExit:"Exit demo", demoResetAsk:"Clear everything you tried in demo mode and start with fresh sample data?",
+  syncMerged:"Signed in. Your work on this device is saved to your account.",
+  showPw:"Show password", hidePw:"Hide password", ok:"OK", delWord:"Delete",
+  confirmDelTest:"Delete this test and all its graded papers? This cannot be undone.", confirmDelClass:"Delete this class? Tests stay, but the class list is removed.", resultWord:"Result",
   photoStoreFail:"Could not save the photos on this device. Grade now and print or download the results before closing.",
   storageFull:"This device is out of space. Free some space, then try again.",
   needKeyHint:"To grade a real test, add your AI key in Settings first.", goSettings:"Open Settings",
@@ -155,7 +160,12 @@ he:{
   noSubs:"אין עדיין הגשות למבחן זה.",
   avg:"ממוצע", answered:"ענו", correct:"נכון",
   needKey:"הוסיפו מפתח AI בהגדרות כדי לבדוק מבחנים אמיתיים, או הריצו את מבחן ההדגמה.",
-  keySaved:"המפתח נשמר רק במכשיר הזה.", resultWord:"תוצאה",
+  keySaved:"המפתח נשמר רק במכשיר הזה.",
+  demoModeTitle:"מצב הדגמה", demoModeLine:"לנסות הכל, בלי חשבון ובלי מפתח AI", demoModeSub:"ליצור מבחן, לצלם, לבדוק, לעבור על התוצאות ולהדפיס. נתוני דוגמה בלבד, בנפרד מהעבודה האמיתית שלכם.",
+  demoOpen:"פתיחת מצב הדגמה", demoModeOn:"מצב הדגמה", demoModeNote:"נתוני דוגמה. שום דבר כאן לא נוגע בעבודה האמיתית שלכם.", demoReset:"להתחיל מחדש", demoExit:"יציאה מהדגמה", demoResetAsk:"למחוק את כל מה שניסיתם במצב הדגמה ולהתחיל מנתוני דוגמה חדשים?",
+  syncMerged:"התחברתם. העבודה שעשיתם במכשיר הזה נשמרה בחשבון.",
+  showPw:"הצגת הסיסמה", hidePw:"הסתרת הסיסמה", ok:"אישור", delWord:"מחיקה",
+  confirmDelTest:"למחוק את המבחן ואת כל הדפים שנבדקו? אי אפשר לבטל.", confirmDelClass:"למחוק את הכיתה? המבחנים יישארו, אבל רשימת הכיתה תימחק.", resultWord:"תוצאה",
   photoStoreFail:"לא הצלחנו לשמור את התמונות במכשיר. בדקו עכשיו, והדפיסו או הורידו את התוצאות לפני הסגירה.",
   storageFull:"אין מקום פנוי במכשיר. פנו מקום ונסו שוב.",
   needKeyHint:"כדי לבדוק מבחן אמיתי, הוסיפו קודם מפתח AI בהגדרות.", goSettings:"פתיחת ההגדרות",
@@ -214,7 +224,7 @@ function t(k){ var lang = state.settings.uiLang || "he"; var d = STR[lang] || ST
 function isRTL(){ return (state.settings.uiLang || "he") === "he"; }
 
 /* ---------------- state ---------------- */
-var LS_KEY = "tg3";
+var LS_KEY = "tg3", LS_DEMO = "tg3demo", DEMO = false, REAL = null;
 var state = null;
 function blankState(){
   return {
@@ -314,16 +324,71 @@ function loadLocal(){
 function saveLocal(){
   state.updated = Date.now();
   var snap = JSON.stringify(state, function(k, v){
+    if(DEMO && k === "dataUrl") return undefined;                     /* demo keeps no pictures on the device */
     if(k === "dataUrl" && this && this.saved) return undefined;       /* picture is safe in IndexedDB */
     if(k === "pages" && this && this.demo) return [];                   /* demo pictures are redrawn on load */
     if(k === "_saving") return undefined;
     return v;
   });
-  try{ localStorage.setItem(LS_KEY, snap); }catch(e){
+  try{ localStorage.setItem(DEMO ? LS_DEMO : LS_KEY, snap); }catch(e){
     toast(t("storageFull"));
   }
+  if(DEMO) return;
   persistPhotos();
   scheduleSync();
+}
+
+/* ---------------- demo mode: a separate sample world, never mixed with real data ---------------- */
+function freshDemoState(){
+  var d = blankState(); d.settings.uiLang = state.settings.uiLang || "he";
+  var prev = state; state = d; seedDemo(); d = state; state = prev;
+  return d;
+}
+function enterDemo(persist){
+  if(DEMO) return;
+  REAL = state; DEMO = true;
+  var raw = null; try{ raw = localStorage.getItem(LS_DEMO); }catch(e){}
+  var d = null; try{ d = raw ? JSON.parse(raw) : null; }catch(e){}
+  state = d && d.classes ? d : freshDemoState();
+  state.settings.uiLang = REAL.settings.uiLang; state.settings.apiKey = "";
+  ensureDemoImages();
+  if(persist !== false){ try{ localStorage.setItem("tgDemoOn", "1"); }catch(e){} saveLocal(); }
+}
+function exitDemo(){
+  if(!DEMO) return;
+  DEMO = false; state = REAL; REAL = null;
+  try{ localStorage.removeItem("tgDemoOn"); }catch(e){}
+  pullCloud();
+}
+function resetDemo(){
+  state = freshDemoState(); state.settings.uiLang = REAL.settings.uiLang; ensureDemoImages(); saveLocal();
+}
+/* Sample grading for any test inside demo mode: no AI, clearly labelled. */
+function simGrade(test){
+  return new Promise(function(resolve){
+    setTimeout(function(){
+      var he = (state.settings.uiLang||"he")==="he", lowAt = -1;
+      var answers = test.questions.map(function(q, i){
+        var pts = +q.points||0, read = "", awarded = pts, conf = "high", note = he ? "בדיקת הדגמה." : "Demo grading.";
+        if(q.type==="mc"){ var ci = q.correct||0, ok = (i % 3) !== 1; var idx = ok ? ci : (ci+1) % Math.max(2,(q.options||[]).length); read = (q.options||[])[idx] || ""; awarded = ok ? pts : 0; }
+        else if(q.type==="fill"){ var ok2 = (i % 3) !== 2; read = ok2 ? q.expected : (he ? "לא ברור" : "unclear"); awarded = ok2 ? pts : 0; if(!ok2){ conf = "low"; lowAt = i; } }
+        else { read = he ? "תשובה קצרה לדוגמה שנכתבה בכתב יד." : "A short sample answer written by hand."; awarded = Math.round(pts/2); conf = "medium"; }
+        return { q:i+1, read:read, awarded:awarded, confidence:conf, note: conf==="low" ? (he ? "כתב היד לא ברור." : "The writing was hard to read.") : note };
+      });
+      resolve(answers);
+    }, 700);
+  });
+}
+function demoBannerHTML(){
+  return "<div class='demobar'><div class='demobar-t'><b>" + esc(t("demoModeOn")) + "</b><span>" + esc(t("demoModeNote")) + "</span></div>" +
+    "<div class='demobar-b'><button type='button' class='btn btn-ghost btn-small' id='demoReset'>" + esc(t("demoReset")) + "</button>" +
+    "<button type='button' class='btn btn-primary btn-small' id='demoExit'>" + esc(t("demoExit")) + "</button></div></div>";
+}
+function bindDemoBar(){
+  var ex = $("#demoExit"); if(ex) ex.addEventListener("click", function(){ exitDemo(); go("home"); });
+  var rs = $("#demoReset"); if(rs) rs.addEventListener("click", function(){
+    askConfirm(t("demoResetAsk"), t("demoReset"), false).then(function(ok){ if(ok){ resetDemo(); go("home"); } });
+  });
 }
 
 /* ---------------- demo data ---------------- */
@@ -608,12 +673,12 @@ function countVisit(){
   bumpStats("visits");
 }
 function scheduleSync(){
-  if(!FB.ready || !FB.user) return;
+  if(DEMO || !FB.ready || !FB.user) return;
   clearTimeout(FB.syncTimer);
   FB.syncTimer = setTimeout(pushCloud, 1200);
 }
 function pushCloud(){
-  if(!FB.ready || !FB.user) return;
+  if(DEMO || !FB.ready || !FB.user) return;
   var fsM = FB._m.fsM;
   var ref = fsM.doc(FB.db, "graderUsers", FB.user.uid);
   var data = JSON.parse(JSON.stringify(state));
@@ -622,23 +687,51 @@ function pushCloud(){
   (data.submissions||[]).forEach(function(sb){ if(sb.pages){ sb.pageCount = sb.pages.length; sb.pages = []; } });
   fsM.setDoc(ref, { data:data, updated:Date.now() }, { merge:true }).catch(function(){});
 }
+function mergeById(a, b, preferB){
+  var out = [], seen = {};
+  (preferB ? b : a).forEach(function(x){ out.push(x); seen[x.id] = 1; });
+  (preferB ? a : b).forEach(function(x){ if(!seen[x.id]){ out.push(x); seen[x.id] = 1; } });
+  return out;
+}
+/* Merge this device's data with the account's cloud data. Nothing is dropped: everything that exists on either side is kept.
+   Same id on both sides: the side with the newer "updated" wins. Photos always come from this device. */
+function mergeStates(local, cloud){
+  var cloudNewer = (cloud.updated||0) > (local.updated||0);
+  var m = blankState();
+  m.settings = Object.assign({}, m.settings, cloudNewer ? cloud.settings : local.settings);
+  m.settings.apiKey = local.settings.apiKey;
+  m.teacher = ((cloudNewer ? cloud.teacher : local.teacher) && (cloudNewer ? cloud.teacher : local.teacher).name) ? (cloudNewer ? cloud.teacher : local.teacher) : (local.teacher && local.teacher.name ? local.teacher : (cloud.teacher || m.teacher));
+  m.classes = mergeById(local.classes||[], cloud.classes||[], cloudNewer);
+  m.tests = mergeById(local.tests||[], cloud.tests||[], cloudNewer);
+  m.bank = mergeById(local.bank||[], cloud.bank||[], cloudNewer);
+  var lp = {}; (local.submissions||[]).forEach(function(sb){ lp[sb.id] = sb.pages; });
+  m.submissions = mergeById(local.submissions||[], cloud.submissions||[], cloudNewer);
+  m.submissions.forEach(function(sb){ if(lp[sb.id] && lp[sb.id].length) sb.pages = lp[sb.id]; });
+  m.updated = Math.max(local.updated||0, cloud.updated||0, Date.now());
+  m.ownerUid = local.ownerUid || cloud.ownerUid;
+  return m;
+}
 function pullCloud(){
-  if(!FB.ready || !FB.user) return;
-  var fsM = FB._m.fsM;
-  var ref = fsM.doc(FB.db, "graderUsers", FB.user.uid);
+  if(DEMO || !FB.ready || !FB.user) return;
+  var fsM = FB._m.fsM, uid0 = FB.user.uid;
+  var ref = fsM.doc(FB.db, "graderUsers", uid0);
   fsM.getDoc(ref).then(function(snap){
-    if(!snap.exists()){ pushCloud(); render(); return; }
-    var d = snap.data();
-    if(d && d.data && d.data.updated && d.data.updated > state.updated){
+    if(FB.user && FB.user.uid !== uid0) return;
+    var cloud = snap.exists() ? (snap.data() || {}).data : null;
+    if(state.ownerUid && state.ownerUid !== uid0){
+      /* This device holds another account's data. Never mix it into this account. */
       var keepKey = state.settings.apiKey;
-      var localPages = {};
-      state.submissions.forEach(function(sb){ if(sb.pages && sb.pages.length) localPages[sb.id] = sb.pages; });
-      state = d.data;
-      state.settings.apiKey = keepKey;
-      (state.submissions||[]).forEach(function(sb){ if(localPages[sb.id]) sb.pages = localPages[sb.id]; });
-      saveLocal();
+      state = cloud || blankState(); if(!cloud) seedDemo();
+      state.settings = Object.assign({}, blankState().settings, state.settings, { apiKey: keepKey });
+      photoClear();
+      state.ownerUid = uid0; saveLocal(); render(); return;
     }
-    render();
+    state.ownerUid = uid0;
+    if(!cloud){ saveLocal(); pushCloud(); render(); return; }
+    state = mergeStates(state, cloud);
+    state.ownerUid = uid0;
+    saveLocal(); pushCloud(); render();
+    if(!FB._migrated){ FB._migrated = true; toast(t("syncMerged")); }
   }).catch(function(){ render(); });
 }
 function signOut(){
@@ -867,6 +960,7 @@ function applyGradeAnswers(test, sub, answers){
   sub.gradedAt = todayISO();
 }
 function gradeSubmission(test, sub){
+  if(DEMO && !sub.demo) return simGrade(test).then(function(a){ applyGradeAnswers(test, sub, a); saveLocal(); return sub; });
   if(sub.demo) return demoGrade(test, sub).then(function(a){ applyGradeAnswers(test, sub, a); saveLocal(); return sub; });
   if(!state.settings.apiKey) return Promise.reject(new Error(t("needKey")));
   var imgs = imagesForGrading(sub);
@@ -881,6 +975,41 @@ function gradeSubmission(test, sub){
   });
 }
 
+
+/* ---------------- designed dialog (replaces the browser confirm box) ---------------- */
+function askConfirm(msg, okLabel, danger){
+  return new Promise(function(resolve){
+    var old = document.getElementById("dlg"); if(old) old.remove();
+    var w = document.createElement("div"); w.id = "dlg"; w.className = "dlgwrap"; w.setAttribute("role","dialog"); w.setAttribute("aria-modal","true");
+    w.innerHTML = "<div class='dlgcard'><div class='dlgmsg'>" + esc(msg) + "</div><div class='dlgbtns'>" +
+      "<button type='button' class='btn btn-ghost' id='dlgNo'>" + esc(t("cancel")) + "</button>" +
+      "<button type='button' class='btn " + (danger ? "btn-dangerfill" : "btn-primary") + "' id='dlgYes'>" + esc(okLabel || t("ok")) + "</button></div></div>";
+    document.body.appendChild(w);
+    function done(v){ document.removeEventListener("keydown", key); w.remove(); resolve(v); }
+    function key(ev){ if(ev.key==="Escape") done(false); }
+    document.addEventListener("keydown", key);
+    w.addEventListener("click", function(ev){ if(ev.target===w) done(false); });
+    $("#dlgNo").addEventListener("click", function(){ done(false); });
+    $("#dlgYes").addEventListener("click", function(){ done(true); });
+    $("#dlgNo").focus();
+  });
+}
+/* eye toggle on every password field */
+function addEyes(){
+  $$("#view input[type=password]").forEach(function(inp){
+    if(inp.parentNode.classList.contains("pwwrap")) return;
+    var w = document.createElement("div"); w.className = "pwwrap";
+    inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    var b = document.createElement("button"); b.type = "button"; b.className = "eye"; b.setAttribute("aria-label", t("showPw"));
+    b.innerHTML = "<svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='1.8'><path d='M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z'/><circle cx='12' cy='12' r='3'/><path class='slash' d='M3 3l18 18' style='display:none'/></svg>";
+    b.addEventListener("click", function(){
+      var show = inp.type === "password"; inp.type = show ? "text" : "password";
+      b.setAttribute("aria-label", show ? t("hidePw") : t("showPw"));
+      b.querySelector(".slash").style.display = show ? "" : "none";
+    });
+    w.appendChild(b);
+  });
+}
 
 /* ---------------- router ---------------- */
 var route = { name:"home", id:null };
@@ -901,9 +1030,11 @@ window.addEventListener("hashchange", function(){ parseHash(); render(); });
 function render(){
   applyLang();
   var v = $("#view");
+  var db = $("#demoBarHost"); if(db) db.remove();
+  if(DEMO){ var hd = document.createElement("div"); hd.id = "demoBarHost"; hd.innerHTML = demoBannerHTML(); v.parentNode.insertBefore(hd, v); bindDemoBar(); }
   var fn = VIEWS[route.name] || VIEWS.home;
   try{ v.innerHTML = fn(route.id); }catch(e){ v.innerHTML = "<div class='notice warn'>Something went wrong on this page. " + esc(e.message) + "</div>"; }
-  bindCommon();
+  bindCommon(); addEyes();
   var after = AFTER[route.name];
   if(after){ try{ after(route.id); }catch(e){} }
 }
@@ -919,6 +1050,7 @@ function applyLang(){
   $("#footNote").textContent = t("madeWith");
 }
 function bindCommon(){
+  var dop = $("#demoOpen"); if(dop) dop.addEventListener("click", function(){ enterDemo(); go("home"); });
   $$("[data-go]").forEach(function(el){
     el.addEventListener("click", function(){ go(el.getAttribute("data-go"), el.getAttribute("data-id")||null); });
   });
@@ -945,14 +1077,13 @@ VIEWS.home = function(){
     "<div class='step'><div class='stepnum'>01</div><div>" + esc(t("step1")) + "</div></div>" +
     "<div class='step'><div class='stepnum'>02</div><div>" + esc(t("step2")) + "</div></div>" +
     "<div class='step'><div class='stepnum'>03</div><div>" + esc(t("step3")) + "</div></div></div>";
-  if(demo){
-    var dc = classById(demo.classId);
-    h += "<div class='democard'><div class='eyebrow'>" + esc(t("demoTest")) + "</div>" +
-      "<h2>" + esc(demo.title) + "</h2>" +
-      "<div class='meta'>" + (dc ? esc(dc.name) + " · " : "") + (dc ? dc.students.length : 0) + " " + esc(t("students")) + " · " + esc(nQ(demo.questions.length)) + "</div>" +
-      "<button class='demolink' type='button' data-go='test' data-id='demo-test'>" + esc(t("tryDemo")) + (isRTL() ? " &larr;" : " &rarr;") + "</button></div>";
+  if(!DEMO){
+    h += "<div class='democard'><div class='eyebrow'>" + esc(t("demoModeTitle")) + "</div>" +
+      "<h2>" + esc(t("demoModeLine")) + "</h2>" +
+      "<div class='meta'>" + esc(t("demoModeSub")) + "</div>" +
+      "<button class='btn btn-ghost demoopen' type='button' id='demoOpen'>" + esc(t("demoOpen")) + "<span class='arr' aria-hidden='true'>" + (isRTL() ? "&larr;" : "&rarr;") + "</span></button></div>";
   }
-  if(!state.settings.apiKey){
+  if(!state.settings.apiKey && !DEMO){
     h += "<div class='keynote'>" + esc(t("noKey")) + "</div>";
   }
   return h;
@@ -1085,7 +1216,7 @@ VIEWS.capture = function(testId){
   h += "<div style='height:14px'></div>";
   h += "<div class='dropzone' id='dropZone'><b>" + esc(t("addPhotos")) + "</b><br><span class='small'>" + esc(t("takePhoto")) + " · " + esc(t("uploadPhotos")) + "</span></div>";
   h += "<div class='photogrid' id='capPhotos'></div>";
-  if(x && !x.demo && !state.settings.apiKey) h += "<div class='quiet'>" + esc(t("needKeyHint")) + " <a href='#/settings' style='font-weight:700'>" + esc(t("goSettings")) + "</a></div>";
+  if(x && !x.demo && !DEMO && !state.settings.apiKey) h += "<div class='quiet'>" + esc(t("needKeyHint")) + " <a href='#/settings' style='font-weight:700'>" + esc(t("goSettings")) + "</a></div>";
   h += "<div class='row'><button class='btn btn-primary' id='gradeBtn'>" + esc(t("gradeNow")) + "</button></div>";
   h += "<div style='height:10px'></div><button class='btn btn-ghost' id='capBatchBtn'>" + esc(t("batchTitle")) + "</button>";
   h += "<div class='small' style='margin-top:10px' id='capStatus'></div>";
@@ -1387,10 +1518,10 @@ function segBind(id, fn){
 AFTER.test = function(id){
   var csv = $("#csvBtn"); if(csv) csv.addEventListener("click", function(){ exportCSV(id); });
   var del = $("#delTestBtn"); if(del) del.addEventListener("click", function(){
-    if(!confirm(t("deleteTest") + "?")) return;
+    askConfirm(t("confirmDelTest"), t("delWord"), true).then(function(ok){ if(!ok) return;
     state.tests = state.tests.filter(function(x){ return x.id!==id; });
     state.submissions = state.submissions.filter(function(s){ return s.testId!==id; });
-    saveLocal(); go("tests");
+    saveLocal(); go("tests"); });
   });
 };
 
@@ -1420,9 +1551,9 @@ AFTER.classEdit = function(id){
   });
   var del = $("#delClsBtn");
   if(del) del.addEventListener("click", function(){
-    if(!confirm(t("deleteClass") + "?")) return;
+    askConfirm(t("confirmDelClass"), t("delWord"), true).then(function(ok){ if(!ok) return;
     state.classes = state.classes.filter(function(c){ return c.id!==editClass.id; });
-    saveLocal(); go("classes");
+    saveLocal(); go("classes"); });
   });
 };
 
@@ -1803,15 +1934,15 @@ AFTER.review = function(subId){
 AFTER.settings = function(){
   segBind("uiLangSeg", function(v){ state.settings.uiLang = v; saveLocal(); render(); });
   segBind("scaleSeg", function(v){
-    state.settings.scale = v;
+    state.settings.scale = v; saveLocal();
     var lb = $("#letterBox"); if(lb) lb.classList.toggle("hidden", v!=="letter");
   });
-  segBind("provSeg", function(v){ state.settings.apiProvider = v; });
+  segBind("provSeg", function(v){ state.settings.apiProvider = v; saveLocal(); });
   $$("#view [data-letter]").forEach(function(inp){
-    inp.addEventListener("change", function(){ state.settings[inp.getAttribute("data-letter")] = +inp.value||0; });
+    inp.addEventListener("change", function(){ state.settings[inp.getAttribute("data-letter")] = +inp.value||0; saveLocal(); });
   });
-  $("#partialChk").addEventListener("change", function(ev){ state.settings.partialCredit = ev.target.checked; });
-  $("#passIn").addEventListener("change", function(ev){ state.settings.passMark = +ev.target.value||60; });
+  $("#partialChk").addEventListener("change", function(ev){ state.settings.partialCredit = ev.target.checked; saveLocal(); });
+  $("#passIn").addEventListener("change", function(ev){ state.settings.passMark = +ev.target.value||60; saveLocal(); });
   $("#saveSetBtn").addEventListener("click", function(){
     state.settings.apiKey = $("#apiKeyIn").value.trim();
     saveLocal(); toast(state.settings.apiKey ? t("keySaved") : t("settingsSaved"));
@@ -1856,9 +1987,9 @@ AFTER.account = function(){
   if(so) so.addEventListener("click", function(){ signOut(); });
   var wb = $("#wipeBtn");
   if(wb) wb.addEventListener("click", function(){
-    if(!confirm(t("confirmDelete"))) return;
-    localStorage.removeItem(LS_KEY); photoClear();
-    state = blankState(); seedDemo(); saveLocal(); go("home");
+    askConfirm(t("confirmDelete"), t("delWord"), true).then(function(ok){ if(!ok) return;
+    var uk = state.settings.apiKey; localStorage.removeItem(LS_KEY); photoClear();
+    state = blankState(); state.settings.apiKey = uk; seedDemo(); saveLocal(); go("home"); });
   });
 };
 
@@ -2012,6 +2143,26 @@ function runSelfTest(){
         applyGradeAnswers(tt, sb, [{ q:2, read:"x", awarded:5, confidence:"high" },{ q:1, read:"y", awarded:0, confidence:"high" }]);
         return sb.results[0].awarded === 0 && sb.results[1].awarded === 5;
       })());
+      check("merge keeps local and cloud work", (function(){
+        var L = blankState(); L.updated = 2000; L.tests=[{id:"t1",title:"mine"}]; L.classes=[{id:"c1",students:[]}]; L.submissions=[{id:"s1",pages:[{dataUrl:"x"}]}]; L.settings.apiKey="K";
+        var C = blankState(); C.updated = 1000; C.tests=[{id:"t2",title:"cloud"},{id:"t1",title:"old"}]; C.submissions=[{id:"s1",pages:[]}];
+        var M = mergeStates(L, C);
+        return M.tests.length===2 && M.tests.find(function(x){return x.id==="t1";}).title==="mine" && M.classes.length===1 && M.submissions[0].pages.length===1 && M.settings.apiKey==="K";
+      })());
+      check("merge: newer cloud wins same id, nothing dropped", (function(){
+        var L = blankState(); L.updated = 1000; L.tests=[{id:"t1",title:"old"}];
+        var C = blankState(); C.updated = 2000; C.tests=[{id:"t1",title:"new"}];
+        var M = mergeStates(L, C); return M.tests.length===1 && M.tests[0].title==="new";
+      })());
+      check("demo mode is isolated from real data", (function(){
+        var realTests = state.tests.length, realKey = JSON.stringify(state.tests);
+        enterDemo(false);
+        state.tests.push({id:"dx", title:"demo only", classId:"demo-class", questions:[]});
+        var inDemo = state.tests.length;
+        var wasDemo = DEMO;
+        DEMO = false; state = REAL; REAL = null;   /* leave demo without cloud/localStorage side effects */
+        return wasDemo && inDemo === realTests + 1 && state.tests.length === realTests && JSON.stringify(state.tests) === realKey;
+      })());
       check("stats bump safe offline", (function(){ try{ bumpStats("visits"); bumpStats("accounts"); return true; }catch(e){ return false; } })());
       var pre = document.createElement("pre");
       pre.className = "selftest";
@@ -2035,6 +2186,7 @@ function boot(){
   if(lm) state.settings.uiLang = lm[1];
   ensureDemoImages();
   saveLocal();
+  try{ if(localStorage.getItem("tgDemoOn")==="1" && location.search.indexOf("selftest=1")===-1) enterDemo(false); }catch(e){}
   parseHash();
   $("#langBtn").addEventListener("click", function(){
     state.settings.uiLang = isRTL() ? "en" : "he";
@@ -2072,6 +2224,7 @@ function boot(){
     render();
     return;
   }
+  if(location.search.indexOf("tgtest=1") !== -1){ window.__tg = { FB:FB, getState:function(){ return state; }, setState:function(x){ state = x; }, pullCloud:pullCloud, enterDemo:enterDemo, exitDemo:exitDemo, isDemo:function(){ return DEMO; }, getReal:function(){ return REAL; }, render:render, askConfirm:askConfirm, signOutLocal:function(){ FB.user = null; } }; }
   fbInit();
   render();
   hydratePhotos().then(function(){ if(route.name==="review"||route.name==="report") render(); gcPhotos(); });
