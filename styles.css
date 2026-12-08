@@ -251,3 +251,50 @@ pre.selftest{white-space:pre-wrap;font-size:13px;background:#fff;border:1px soli
   .printsheet{border:none;padding:0}
   .card,.qblock{break-inside:avoid}
 }
+
+/* ===== PREVIEW A: "Tinted Swiss" - same structure, more colour and weight ===== */
+:root{--paper:#fcfaf4;--teal:#2c6a66;--teal-soft:#e4efec;--ochre:#b9822a;--ochre-soft:#f6ecd6;--brick-soft:#f5e4de;--line:#ded8c8}
+body{background:#efe9da}
+.shell{background:var(--paper);min-height:100vh;box-shadow:0 0 0 1px var(--line)}
+.topbar{padding-top:20px}
+.brand .name{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px}
+.brand .name::before{content:"";flex:none;width:34px;height:10px;background:linear-gradient(90deg,var(--brick) 0 10px,transparent 10px 12px,var(--ochre) 12px 22px,transparent 22px 24px,var(--teal) 24px 34px)}
+.brand .name::after{content:""}
+.rule-strong{height:3px;background:linear-gradient(90deg,var(--brick) 0 33%,var(--ochre) 33% 66%,var(--teal) 66%)}
+.home-hero h1{font-size:42px;font-weight:800;line-height:1.05}
+.home-hero h1::after{background:var(--ochre);width:11px;height:11px}
+.btn-primary{background:var(--ink);box-shadow:inset 0 -4px 0 var(--brick)}
+.btn-big{padding:20px 18px 22px;font-size:20px}
+.btn-primary:active{background:var(--ink-2)}
+.steps{border:none;padding:0;gap:8px;margin-top:28px}
+.step{padding:14px 12px 16px;border-top:4px solid var(--brick);background:var(--brick-soft)}
+.step:nth-child(2){border-top-color:var(--ochre);background:var(--ochre-soft)}
+.step:nth-child(3){border-top-color:var(--teal);background:var(--teal-soft)}
+.step:first-child .stepnum{color:var(--brick)}
+.step:nth-child(2) .stepnum{color:var(--ochre)}
+.step:nth-child(3) .stepnum{color:var(--teal)}
+.stepnum{font-size:28px;font-weight:800}
+.democard{background:#fff;border:none;border-top:4px solid var(--teal);box-shadow:0 0 0 1px var(--line)}
+.democard .eyebrow{color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.demolink{border-bottom-color:var(--teal)}
+.seg button.on{background:var(--teal)}
+.checkline input{accent-color:var(--teal)}
+input:focus,textarea:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+h1{font-weight:800}
+.card{background:#fff;border:none;box-shadow:0 0 0 1px var(--line);padding:16px;margin-bottom:10px}
+.pill.gold{background:var(--brick-soft)}
+.menurow{background:#fff}
+.q{border-top:none;background:#fff;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin-top:10px;border-inline-start:5px solid var(--teal)}
+.q:has(.low){border-inline-start-color:var(--brick);background:var(--brick-soft)}
+.q:has(.high){border-inline-start-color:var(--teal)}
+.q:has(b:not(.low):not(.high)){}
+.score{border-top:none;background:var(--ink);color:var(--paper);padding:16px 18px}
+.score .lbl{color:#d9d2c1}
+.scorebar{display:none}
+.status b{color:var(--brick)}
+.stepbar i.done{background:var(--teal)}
+.editrow button{border-color:var(--teal);color:var(--teal)}
+.photoframe{background:#fff}
+.quiet,.keynote{border-top:none;background:var(--ochre-soft);padding:12px 14px;color:var(--ink)}
+.footer{border-top:none;color:var(--muted)}
+@media (min-width:700px){body{padding:28px 0}.shell{padding:0 32px 48px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 0 0 1px var(--line);min-height:calc(100vh - 56px)}}
