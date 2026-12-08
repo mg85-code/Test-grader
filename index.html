@@ -26,6 +26,14 @@
   <div id="view"></div>
   <div class="footer" id="footNote"></div>
 </div>
+<div id="fbSheet" class="fbsheet hidden" role="dialog" aria-label="Feedback">
+  <div class="fbcard">
+    <div class="fbhead"><b id="fbTitle">Feedback</b><button type="button" class="fbx" id="fbClose" aria-label="Close">&#10005;</button></div>
+    <textarea id="fbText" rows="4" maxlength="900"></textarea>
+    <button class="btn btn-primary" id="fbSend" type="button">Send</button>
+    <div class="small" id="fbStatus" style="margin-top:8px"></div>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 <input type="file" id="filePick" accept="image/*" multiple class="hidden">
 <script src="app.js"></script>

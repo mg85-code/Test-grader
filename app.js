@@ -44,12 +44,12 @@ en:{
   total:"Total", awarded:"Awarded", confidence:"Confidence", high:"High", med:"Medium", low:"Low",
   flagged:"Needs a look", whatRead:"What was read", yourKey:"Answer key",
   confirm:"Confirm", correctPts:"Correct the points",
-  exportCsv:"Download results as CSV", printReport:"Print student report",
+  exportCsv:"Download results", printReport:"Print student report",
   scale:"Grading scale", scalePoints:"Points", scalePercent:"Percent", scaleLetter:"Letter grades",
   partial:"Allow partial credit", passMark:"Pass mark, percent", letterCut:"Letter grade cutoffs",
-  apiKey:"AI key", apiNote:"Grading uses your own AI key, kept only on this device. Get a key from Anthropic (Claude) or OpenAI, paste it here, and the app sends each photographed page to the AI for reading and marking.",
+  apiKey:"AI key", apiNote:"Grading needs your own AI key. It stays only on this device.",
   provider:"Provider", noKey:"No AI key set. You can still try the full flow with the demo test.",
-  demo:"Demo", demoTest:"Demo test", demoNote:"This is demo data. It grades without an AI key, so you can see the whole flow.",
+  demo:"Demo", demoTest:"Demo test", demoNote:"Demo data. It grades without an AI key.",
   signIn:"Sign in", signUp:"Create an account", signOut:"Sign out", email:"Email", password:"Password",
   signedOut:"You are signed out. Your work is saved on this device.",
   signedInAs:"Signed in as", name:"Your name", school:"School, optional",
@@ -69,7 +69,7 @@ en:{
   retry:"Try again", gradedOn:"Graded on",
   clearAll:"Clear demo data", restoreDemo:"Restore demo data",
   tapToReview:"Tap a flagged answer to fix it.",
-  photoNote:"Photograph each page straight on, in good light. The app straightens and brightens the photo.",
+  photoNote:"Straight on, in good light.",
   noPhotos:"Add at least one photo page first.",
   pickClass:"Class", pickTest:"Test",
   gradeAll:"Grade all ungraded", ungraded:"Not graded yet",
@@ -86,10 +86,27 @@ en:{
   needClass:"Pick a class first.",
   demoRun:"Run demo grading",
   demoRunNote:"Demo grading uses the sample answers already stored. No AI key needed.",
+  step1:"Make the test", step2:"Photograph it", step3:"See the grades",
+  tryDemo:"Try the demo test",
+  wizStep:"Step", wizNext:"Next", wizBack:"Back", wizAddQ:"Add question", wizFromBank:"From question bank",
+  wizSaveBank:"Save to bank", wizQuick:"Fill in everything on one page", wizFull:"One page form",
+  wizDone:"Save test", wizNeedQ:"Add at least one question.", wizQAdded:"Question added.",
+  wizBankPick:"Pick a question to add", wizNoBank:"The bank is empty.",
+  dupTest:"Use again for another class", dupPick:"Pick the class", dupCopy:"Copy test", dupDone:"Test copied.",
+  bankTitle:"Question bank", bankEmpty:"No saved questions yet. Save one while making a test.",
+  bankUse:"Use", bankRemove:"Remove", bankSaved:"Saved to the question bank.",
+  progressTitle:"Progress", progressEmpty:"No graded tests yet.", progressAvg:"Average",
+  batchTitle:"Photograph a pile", batchNext:"Next student", batchSkip:"Skip", batchFinish:"Finish",
+  batchGradeAll:"Grade all now", batchLater:"Later", batchSummary:"photographed", batchNoPhotos2:"No photos for this student yet.",
+  printBlank:"Print blank test", nameLine:"Name", dateLine:"Date",
+  acceptSpelling:"Accept this spelling", spellingAccepted:"Spelling accepted. Points fixed.",
+  flagWhyLow:"The writing was hard to read.",
   settingsSaved:"Settings saved.",
   testSaved:"Test saved.", classSaved:"Class saved.",
   gradedCount:"graded", flaggedCount:"flagged for review",
-  langUI:"App language"
+  langUI:"App language",
+  feedback:"Feedback", send:"Send", feedbackPh:"Write your feedback here",
+  feedbackSent:"Thank you. Your feedback was sent.", feedbackFail:"Could not send. Please try again."
 },
 he:{
   tagline:"בודק מבחנים בכתב יד עם בינה מלאכותית",
@@ -117,12 +134,12 @@ he:{
   total:"סך הכל", awarded:"ניתן", confidence:"ביטחון", high:"גבוה", med:"בינוני", low:"נמוך",
   flagged:"צריך לבדוק", whatRead:"מה נקרא", yourKey:"מפתח התשובות",
   confirm:"אישור", correctPts:"תיקון הנקודות",
-  exportCsv:"הורדת תוצאות כקובץ CSV", printReport:"הדפסת דוח לתלמיד",
+  exportCsv:"הורדת התוצאות", printReport:"הדפסת דוח לתלמיד",
   scale:"סולם ציונים", scalePoints:"נקודות", scalePercent:"אחוזים", scaleLetter:"ציוני אותיות",
   partial:"אפשר ניקוד חלקי", passMark:"ציון עובר, באחוזים", letterCut:"גבולות ציוני אותיות",
-  apiKey:"מפתח AI", apiNote:"הבדיקה משתמשת במפתח AI משלכם, שנשמר רק במכשיר הזה. קבלו מפתח מ־Anthropic ‏(Claude) או מ־OpenAI, הדביקו אותו כאן, והאפליקציה שולחת כל דף מצולם ל־AI לקריאה ולציון.",
+  apiKey:"מפתח AI", apiNote:"הבדיקה צריכה מפתח AI משלכם. הוא נשמר רק במכשיר הזה.",
   provider:"ספק", noKey:"לא הוגדר מפתח AI. אפשר עדיין לנסות את כל הזרימה עם מבחן ההדגמה.",
-  demo:"הדגמה", demoTest:"מבחן הדגמה", demoNote:"אלו נתוני הדגמה. הבדיקה עובדת בלי מפתח AI, כדי שתראו את כל הזרימה.",
+  demo:"הדגמה", demoTest:"מבחן הדגמה", demoNote:"נתוני הדגמה. הבדיקה עובדת בלי מפתח AI.",
   signIn:"כניסה", signUp:"יצירת חשבון", signOut:"יציאה", email:"דוא״ל", password:"סיסמה",
   signedOut:"אינכם מחוברים. העבודה נשמרת במכשיר הזה.",
   signedInAs:"מחוברים בתור", name:"השם שלכם", school:"בית ספר, לא חובה",
@@ -142,7 +159,7 @@ he:{
   retry:"ניסיון נוסף", gradedOn:"נבדק בתאריך",
   clearAll:"ניקוי נתוני הדגמה", restoreDemo:"שחזור נתוני הדגמה",
   tapToReview:"לחצו על תשובה מסומנת כדי לתקן.",
-  photoNote:"צלמו כל דף ישר, באור טוב. האפליקציה מיישרת ומבהירה את התמונה.",
+  photoNote:"ישר, באור טוב.",
   noPhotos:"הוסיפו קודם לפחות דף אחד מצולם.",
   pickClass:"כיתה", pickTest:"מבחן",
   gradeAll:"בדיקת כל מי שעוד לא נבדק", ungraded:"עוד לא נבדק",
@@ -159,10 +176,27 @@ he:{
   needClass:"בחרו קודם כיתה.",
   demoRun:"הרצת בדיקת הדגמה",
   demoRunNote:"בדיקת ההדגמה משתמשת בתשובות הדוגמה השמורות. אין צורך במפתח AI.",
+  step1:"יוצרים מבחן", step2:"מצלמים", step3:"רואים ציונים",
+  tryDemo:"לנסות את מבחן ההדגמה",
+  wizStep:"שלב", wizNext:"הבא", wizBack:"חזרה", wizAddQ:"הוספת שאלה", wizFromBank:"ממאגר השאלות",
+  wizSaveBank:"שמירה במאגר", wizQuick:"מילוי הכל בדף אחד", wizFull:"טופס בדף אחד",
+  wizDone:"שמירת המבחן", wizNeedQ:"הוסיפו לפחות שאלה אחת.", wizQAdded:"השאלה נוספה.",
+  wizBankPick:"בחירת שאלה להוספה", wizNoBank:"המאגר ריק.",
+  dupTest:"שימוש חוזר בכיתה אחרת", dupPick:"בחירת כיתה", dupCopy:"העתקת המבחן", dupDone:"המבחן הועתק.",
+  bankTitle:"מאגר שאלות", bankEmpty:"אין עדיין שאלות שמורות. שמרו שאלה בזמן יצירת מבחן.",
+  bankUse:"שימוש", bankRemove:"הסרה", bankSaved:"נשמר במאגר השאלות.",
+  progressTitle:"התקדמות", progressEmpty:"אין עדיין מבחנים שנבדקו.", progressAvg:"ממוצע",
+  batchTitle:"צילום ערימה", batchNext:"התלמיד הבא", batchSkip:"דילוג", batchFinish:"סיום",
+  batchGradeAll:"בדיקת הכל עכשיו", batchLater:"אחר כך", batchSummary:"צולמו", batchNoPhotos2:"אין עדיין תמונות לתלמיד זה.",
+  printBlank:"הדפסת מבחן ריק", nameLine:"שם", dateLine:"תאריך",
+  acceptSpelling:"קבלת האיות הזה", spellingAccepted:"האיות התקבל. הנקודות תוקנו.",
+  flagWhyLow:"כתב היד היה קשה לקריאה.",
   settingsSaved:"ההגדרות נשמרו.",
   testSaved:"המבחן נשמר.", classSaved:"הכיתה נשמרה.",
   gradedCount:"נבדקו", flaggedCount:"מסומנים לבדיקה",
-  langUI:"שפת האפליקציה"
+  langUI:"שפת האפליקציה",
+  feedback:"משוב", send:"שליחה", feedbackPh:"כתבו כאן את המשוב שלכם",
+  feedbackSent:"תודה. המשוב נשלח.", feedbackFail:"לא ניתן לשלוח. נסו שוב."
 }};
 function t(k){ var lang = state.settings.uiLang || "he"; var d = STR[lang] || STR.en; return d[k] !== undefined ? d[k] : (STR.en[k] !== undefined ? STR.en[k] : k); }
 function isRTL(){ return (state.settings.uiLang || "he") === "he"; }
@@ -179,11 +213,16 @@ function blankState(){
       passMark:60, letterA:90, letterB:80, letterC:70, letterD:60,
       apiProvider:"claude", apiKey:""
     },
-    classes:[], tests:[], submissions:[]
+    classes:[], tests:[], submissions:[], bank:[]
   };
 }
 function loadLocal(){
-  try{ var raw = localStorage.getItem(LS_KEY); if(raw){ state = JSON.parse(raw); return; } }catch(e){}
+  try{ var raw = localStorage.getItem(LS_KEY); if(raw){ state = JSON.parse(raw);
+    if(!Array.isArray(state.bank)) state.bank = [];
+    if(!Array.isArray(state.classes)) state.classes = [];
+    if(!Array.isArray(state.tests)) state.tests = [];
+    if(!Array.isArray(state.submissions)) state.submissions = [];
+    return; } }catch(e){}
   state = blankState(); seedDemo(); saveLocal();
 }
 function saveLocal(){
@@ -307,6 +346,79 @@ function classOfStudent(id){
 function subsForTest(testId){ return state.submissions.filter(function(s){ return s.testId===testId; }); }
 function testTotalPoints(test){ return test.questions.reduce(function(a,q){ return a + (+q.points||0); }, 0); }
 
+/* ---------------- Hebrew spelling tolerance ----------------
+   Same answer, different spelling: ksiv malei / ksiv chaser (extra or
+   missing yud / vav), alef / ayin swapped, final-letter forms, niqqud.
+   Used for short answers so a good answer is not marked wrong for spelling. */
+function hasHebrew(s){ return /[\u0590-\u05FF]/.test(String(s||"")); }
+function normHebrew(s){
+  var x = String(s||"").replace(/[\u0591-\u05C7]/g, "");
+  x = x.replace(/[ך]/g,"כ").replace(/[ם]/g,"מ").replace(/[ן]/g,"נ").replace(/[ף]/g,"פ").replace(/[ץ]/g,"צ");
+  x = x.replace(/[^\u0590-\u05FFa-zA-Z0-9]/g, "");
+  return x.toLowerCase();
+}
+function stripVowelLetters(s){ return String(s||"").replace(/[יו]/g, ""); }
+function matchFill(read, q){
+  var cands = [q.expected].concat(q.alternates||[]).filter(function(x){ return String(x||"").trim(); });
+  var rn = normHebrew(read);
+  for(var i=0;i<cands.length;i++){
+    var cn = normHebrew(cands[i]);
+    if(!rn || !cn) continue;
+    if(rn === cn) return true;
+    if(hasHebrew(read) || hasHebrew(cands[i])){
+      if(stripVowelLetters(rn) === stripVowelLetters(cn)) return true;
+      if(rn.replace(/[א]/g,"ע") === cn.replace(/[א]/g,"ע")) return true;
+    }
+  }
+  return false;
+}
+
+/* ---------------- question bank ---------------- */
+function bankCopy(q){
+  var c = { id:uid(), type:q.type, text:q.text||"", points:+q.points||10,
+    subject:"", language:q.language||"" };
+  if(q.type==="mc"){ c.options = (q.options||[]).slice(); c.correct = q.correct||0; }
+  if(q.type==="fill"){ c.expected = q.expected||""; c.alternates = (q.alternates||[]).slice(); }
+  if(q.type==="long"){ c.rubric = q.rubric||""; c.sampleAnswer = q.sampleAnswer||""; }
+  return c;
+}
+function addToBank(q){
+  var c = bankCopy(q);
+  state.bank.push(c); saveLocal(); toast(t("bankSaved"));
+  return c;
+}
+function bankToQuestion(b){
+  var q = { id:uid(), type:b.type, text:b.text||"", points:+b.points||10 };
+  if(b.type==="mc"){ q.options = (b.options||[]).slice(); q.correct = b.correct||0; }
+  if(b.type==="fill"){ q.expected = b.expected||""; q.alternates = (b.alternates||[]).slice(); }
+  if(b.type==="long"){ q.rubric = b.rubric||""; q.sampleAnswer = b.sampleAnswer||""; }
+  return q;
+}
+
+/* ---------------- duplicate test ---------------- */
+function duplicateTest(x, classId){
+  var c = JSON.parse(JSON.stringify(x));
+  c.id = uid(); c.classId = classId; c.demo = false;
+  c.questions.forEach(function(q){ q.id = uid(); });
+  return c;
+}
+
+/* ---------------- student progress over time ---------------- */
+function studentProgress(studentId){
+  var rows = [];
+  state.submissions.forEach(function(s){
+    if(s.studentId !== studentId) return;
+    if(s.status !== "graded" && s.status !== "reviewed") return;
+    var x = testById(s.testId); if(!x) return;
+    var total = testTotalPoints(x);
+    var tot = subTotal(s); if(tot === null) return;
+    rows.push({ test:x, sub:s, total:tot, max:total, pct: total>0 ? (tot/total)*100 : 0 });
+  });
+  rows.sort(function(a,b){ return (a.sub.gradedAt||a.sub.created||"") < (b.sub.gradedAt||b.sub.created||"") ? -1 : 1; });
+  var avg = rows.length ? rows.reduce(function(a,r){ return a + r.pct; }, 0) / rows.length : null;
+  return { rows:rows, avg:avg };
+}
+
 /* ---------------- grading math (pure) ---------------- */
 function gradeValue(result, total){
   var pct = total>0 ? (result/total)*100 : 0;
@@ -426,6 +538,69 @@ function signInGoogle(){
   return m.signInWithPopup(FB.auth, provider).then(function(){ pushCloud(); });
 }
 
+
+/* ---------------- feedback (My Apps inbox, same pattern as the timer) ---------------- */
+var FB2 = { p:null };
+var FB2_CFG = {"projectId":"my-apps-33331","appId":"1:894812263925:web:2eadad69b340f4141efcbc","apiKey":"AIzaSyBOGMesB7arLJa3SxAsqnMeVs1LjyZmBsI","authDomain":"ai-finds.web.app"};
+var FB_FLAG_RE = /\b(fuck(?:ing|ed)?|shit(?:ty)?|bitch|asshole|bastard|dick|cunt|whore|slut|nazi|kike|retard(?:ed)?|scam|fraud|sucks|garbage|hate (?:this|it)|piece of junk)\b|\u05d6\u05d5\u05e0\u05d4|\u05e9\u05e8\u05de\u05d5\u05d8\u05d4|\u05d7\u05d0\u05e8\u05d4|\u05e9\u05de\u05d5\u05e7|\u05e7\u05d0\u05e7\u05e2/i;
+function fb2Init(){
+  if(FB2.p) return FB2.p;
+  var B = "https://www.gstatic.com/firebasejs/10.12.0/";
+  FB2.p = Promise.all([import(B+"firebase-app.js"), import(B+"firebase-auth.js"), import(B+"firebase-firestore.js")]).then(function(m){
+    var app = m[0].initializeApp(FB2_CFG, "tgfb");
+    return { U:m[1], F:m[2], auth:m[1].getAuth(app), db:m[2].getFirestore(app) };
+  });
+  FB2.p.catch(function(){ FB2.p = null; });
+  return FB2.p;
+}
+function feedbackWho(){
+  if(!FB.user) return {};
+  return { uid:FB.user.uid, email:FB.user.email||"", name:(state.teacher.name||"") || FB.user.email || "" };
+}
+function buildFeedbackDoc(F, text){
+  var dc = { text:("[Test Grader] " + text).slice(0, 1000), name:"", createdAt:F.serverTimestamp() };
+  var who = feedbackWho();
+  if(who.name) dc.name = who.name;
+  if(who.uid) dc.uid = who.uid;
+  if(who.email) dc.email = who.email;
+  if(FB_FLAG_RE.test(text)) dc.flagged = true;
+  return dc;
+}
+var fbSending = false;
+function openFeedback(){
+  var p = $("#menuPanel"); if(p) p.remove();
+  $("#fbTitle").textContent = t("feedback");
+  $("#fbText").placeholder = t("feedbackPh");
+  $("#fbSend").textContent = t("send");
+  $("#fbStatus").textContent = "";
+  $("#fbSheet").classList.remove("hidden");
+  setTimeout(function(){ $("#fbText").focus(); }, 50);
+}
+function closeFeedback(){
+  $("#fbSheet").classList.add("hidden");
+}
+function sendFeedback(){
+  if(fbSending) return;
+  var text = $("#fbText").value.trim().slice(0, 900);
+  if(!text){ $("#fbStatus").textContent = t("feedbackPh"); return; }
+  fbSending = true;
+  $("#fbSend").disabled = true;
+  fb2Init().then(function(x){
+    return (x.auth.currentUser ? Promise.resolve() : x.U.signInAnonymously(x.auth)).then(function(){
+      return x.F.addDoc(x.F.collection(x.db, "feedback"), buildFeedbackDoc(x.F, text));
+    }).then(function(){
+      try{ x.F.setDoc(x.F.doc(x.db, "stats", "site"), { feedback:x.F.increment(1) }, { merge:true }).catch(function(){}); }catch(e){}
+    });
+  }).then(function(){
+    $("#fbText").value = "";
+    $("#fbStatus").textContent = t("feedbackSent");
+    setTimeout(closeFeedback, 1200);
+  }, function(){
+    $("#fbStatus").textContent = t("feedbackFail");
+  }).then(function(){ fbSending = false; $("#fbSend").disabled = false; });
+}
+window.__tgfbTest = { buildDoc:buildFeedbackDoc, open:openFeedback, close:closeFeedback };
+
 /* ---------------- grading ---------------- */
 function gradePrompt(test){
   var lines = [];
@@ -442,6 +617,7 @@ function gradePrompt(test){
     lines.push(s);
   });
   lines.push("Partial credit is " + (state.settings.partialCredit ? "allowed" : "not allowed") + ". Give whole or half points only.");
+  lines.push("For short answers, accept common Hebrew and Yiddish spelling variants as the same answer: ksiv malei and ksiv chaser (extra or missing yud or vav), alef and ayin swapped, and final-letter forms. Do not mark a right answer wrong for spelling.");
   lines.push("Reply with strict JSON only, no other text: {\"answers\":[{\"q\":1,\"read\":\"what you read on the page\",\"awarded\":5,\"confidence\":\"high\",\"note\":\"short reason\"}]}. One entry per question, in order. Confidence is high, medium, or low. If a question is blank or unreadable, awarded is 0, read is \"\", confidence is low, and note explains.");
   return lines.join("\n");
 }
@@ -507,8 +683,7 @@ function demoGrade(test, sub){
           if(idx === q.correct){ awarded = q.points; note = HE ? "תואם לאפשרות הנכונה." : "Matches the correct option."; }
           else { awarded = 0; note = HE ? ("נבחר: " + (a.read||nothing) + ". הנכון: " + q.options[q.correct] + ".") : ("Chose: " + (a.read||nothing) + ". Correct: " + q.options[q.correct] + "."); }
         } else if(q.type==="fill"){
-          var norm = function(s){ return String(s||"").trim().toLowerCase(); };
-          var ok = [q.expected].concat(q.alternates||[]).some(function(x){ return norm(x)===norm(a.read); });
+          var ok = matchFill(a.read, q);
           if(ok){ awarded = q.points; note = HE ? "תואם לתשובה הצפויה." : "Matches the expected answer."; }
           else { awarded = 0; note = HE ? ("נקרא: " + (a.read||nothing) + ". צפוי: " + q.expected + ".") : ("Read: " + (a.read||nothing) + ". Expected: " + q.expected + "."); }
         } else {
@@ -1229,6 +1404,17 @@ function runSelfTest(){
     function finish(){
       var rtl = document.documentElement.dir === "rtl";
       check("RTL applied", rtl, "dir=" + document.documentElement.dir);
+      check("feedback doc", (function(){
+        var F = { serverTimestamp:function(){ return "TS"; } };
+        var d = window.__tgfbTest.buildDoc(F, "hello");
+        return d.text === "[Test Grader] hello" && d.createdAt === "TS" && d.name === "";
+      })());
+      check("feedback sheet opens", (function(){
+        window.__tgfbTest.open();
+        var open = !document.getElementById("fbSheet").classList.contains("hidden");
+        window.__tgfbTest.close();
+        return open && document.getElementById("fbSheet").classList.contains("hidden");
+      })());
       check("demo images render", (function(){ try{ var d = demoPageImage(state.submissions[0]); return d.indexOf("data:image/jpeg")===0; }catch(e){ return false; } })());
       var pre = document.createElement("pre");
       pre.className = "selftest";
@@ -1257,17 +1443,21 @@ function boot(){
     state.settings.uiLang = isRTL() ? "en" : "he";
     saveLocal(); render();
   });
+  $("#fbClose").addEventListener("click", closeFeedback);
+  $("#fbSend").addEventListener("click", sendFeedback);
+  $("#fbSheet").addEventListener("click", function(ev){ if(ev.target.id==="fbSheet") closeFeedback(); });
+  document.addEventListener("keydown", function(ev){ if(ev.key==="Escape" && !$("#fbSheet").classList.contains("hidden")) closeFeedback(); });
   $("#menuBtn").addEventListener("click", function(){
     var p = $("#menuPanel");
     if(p){ p.remove(); return; }
     p = document.createElement("div");
     p.id = "menuPanel";
     p.style.cssText = "position:fixed;top:64px;inset-inline-end:16px;z-index:60;background:#fffdf6;border:1px solid #e2dbc7;border-radius:10px;box-shadow:0 8px 30px rgba(14,42,64,.18);padding:6px;min-width:200px";
-    [["tests",t("myTests")],["classes",t("myClasses")],["settings",t("settings")],["account",t("account")]].forEach(function(it){
+    [["tests",t("myTests")],["classes",t("myClasses")],["settings",t("settings")],["account",t("account")],["feedback",t("feedback")]].forEach(function(it){
       var b = document.createElement("button");
       b.textContent = it[1];
       b.style.cssText = "display:block;width:100%;text-align:start;background:none;border:none;padding:11px 12px;font:inherit;font-size:16px;color:#0e2a40;cursor:pointer";
-      b.addEventListener("click", function(){ p.remove(); go(it[0]); });
+      b.addEventListener("click", function(){ p.remove(); if(it[0]==="feedback"){ openFeedback(); } else { go(it[0]); } });
       p.appendChild(b);
     });
     document.body.appendChild(p);

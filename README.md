@@ -54,8 +54,18 @@ grades (editable cutoffs), partial credit on or off, rounding, pass mark.
 
 Open `index.html?selftest=1` in a browser. It checks the grading math, the
 demo grading flow (expected totals: demo student 1 = 60, student 2 = 30,
-student 3 = 50 out of 60), JSON parsing, RTL, and demo page rendering, and
-prints PASS / FAIL in the page.
+student 3 = 50 out of 60), JSON parsing, RTL, the feedback message shape,
+and demo page rendering, and prints PASS / FAIL in the page.
+
+## Feedback
+
+The menu has a Feedback row. It opens a sheet where a teacher can write
+feedback. Messages go to the `feedback` collection of the shared My Apps
+project (`my-apps-33331`), with a `[Test Grader]` prefix, the same inbox and
+pattern as the Chavrusa Timer and Chitas apps. Sending works signed in or
+signed out (anonymous sign-in); the teacher's name, email, and uid are
+attached when signed in. If the send fails, the app says so and keeps the
+text instead of pretending it was sent.
 
 ## Design notes
 
