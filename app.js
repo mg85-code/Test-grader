@@ -1107,6 +1107,7 @@ window.addEventListener("hashchange", function(){ parseHash(); render(); });
 /* ---------------- render shell ---------------- */
 function render(){
   applyLang();
+  document.body.classList.toggle("account-cobalt", route.name === "account" && !DEMO && !FB.user);
   var v = $("#view");
   var db = $("#demoBarHost"); if(db) db.remove();
   if(DEMO){ var hd = document.createElement("div"); hd.id = "demoBarHost"; hd.innerHTML = demoBannerHTML() + demoHintHTML(); v.parentNode.insertBefore(hd, v); bindDemoBar(); }

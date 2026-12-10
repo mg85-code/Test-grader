@@ -301,3 +301,31 @@ table.tbl td.pts{white-space:nowrap;text-align:end}
 .beta{font-size:10.5px;font-weight:700;letter-spacing:.12em;line-height:1;color:var(--brick);border:1px solid var(--brick);padding:3px 5px 2px;direction:ltr}
 
 .privnote{font-size:13.5px;color:var(--muted);line-height:1.5;margin:4px 0 12px}
+
+/* Cobalt on the signed-out teacher account page only. */
+body.account-cobalt{
+  --paper:#f3f5fb;--ink:#10162b;--muted:#5b6382;
+  --line:#d8def0;--line-strong:#b9c3e4;--brick:#d4452e;
+  --cobalt:#1f3fd0;--cobalt-dark:#1530a8;--account-gutter:20px;
+}
+.account-cobalt .topbar{
+  align-items:center;background:var(--cobalt);
+  margin-inline:calc(-1 * var(--account-gutter));padding:14px var(--account-gutter);
+}
+.account-cobalt .topbar .name,.account-cobalt .topctl button,.account-cobalt .beta{color:#fff}
+.account-cobalt .brand .name::after{color:#ffc933}
+.account-cobalt .beta{border-color:currentColor}
+.account-cobalt .rule-strong{display:none}
+.account-cobalt #view .btn{border-radius:14px}
+.account-cobalt #view .btn-primary{background:var(--cobalt);color:#fff}
+.account-cobalt #view .btn-primary:active{background:var(--cobalt-dark)}
+.account-cobalt #view .btn-ghost{border:2px solid var(--cobalt);color:var(--cobalt-dark);font-weight:700}
+.account-cobalt #view .btn-danger{font-weight:700}
+@media(max-width:420px){
+  body.account-cobalt{--account-gutter:16px}
+}
+@media(max-width:345px){
+  .account-cobalt .topctl{gap:10px}
+  .account-cobalt .brand{gap:5px}
+  .account-cobalt .brand .name{font-size:17px}
+}
