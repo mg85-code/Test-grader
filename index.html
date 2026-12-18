@@ -13,8 +13,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-<script src="firebase-config.js"></script>
+<link rel="preload" as="script" href="app.js?v=sp1">
+<link rel="stylesheet" href="styles.css?v=sp1">
+<script defer src="firebase-config.js?v=sp1"></script>
 <script>
 /* Old address notice: the data lives per address, so we link, never auto-redirect. */
 (function(){
@@ -56,6 +57,6 @@
 </div>
 <div id="toast" class="toast hidden"></div>
 <input type="file" id="filePick" accept="image/*" multiple class="hidden">
-<script src="app.js"></script>
-</body>
+<script defer src="app.js?v=sp1"></script>
+<script>addEventListener('load',function(){if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})});</script></body>
 </html>
